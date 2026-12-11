@@ -5,7 +5,7 @@ import { RegisterForm } from "@/components/auth/register-form";
 
 export const metadata: Metadata = {
   title: "Daftar",
-  description: "Buat akun pelanggan Academic Services Platform.",
+  description: "Buat akun pelanggan Pustakin.",
 };
 
 export default function RegisterPage() {

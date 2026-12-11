@@ -5,7 +5,7 @@ import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata: Metadata = {
   title: "Masuk",
-  description: "Masuk ke portal pelanggan Academic Services Platform.",
+  description: "Masuk ke portal pelanggan Pustakin.",
 };
 
 export default function LoginPage() {

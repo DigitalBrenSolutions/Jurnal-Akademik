@@ -7,7 +7,7 @@ import { refundSections } from "@/lib/data/content";
 export const metadata: Metadata = {
   title: "Kebijakan Refund",
   description:
-    "Kebijakan pengembalian dana Academic Services Platform: kondisi yang dapat dan tidak dapat dipertimbangkan serta proses pengajuan.",
+    "Kebijakan pengembalian dana Pustakin: kondisi yang dapat dan tidak dapat dipertimbangkan serta proses pengajuan.",
 };
 
 export default function KebijakanRefundPage() {

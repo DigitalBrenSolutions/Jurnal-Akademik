@@ -6,8 +6,8 @@
  * komponen UI (sesuai prinsip "branding dapat dikonfigurasi" pada bagian 24).
  */
 export const siteConfig = {
-  name: "Academic Services",
-  legalName: "Academic Services Platform",
+  name: "Pustakin",
+  legalName: "Pustakin",
   tagline: "Layanan Pemeriksaan & Pendampingan Dokumen Akademik",
   description:
     "Platform digital untuk mengelola layanan pemeriksaan similarity, AI detection, penyuntingan, dan pendampingan dokumen akademik secara online.",

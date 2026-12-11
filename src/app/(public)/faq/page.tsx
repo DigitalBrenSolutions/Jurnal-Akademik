@@ -9,7 +9,7 @@ import { faqGroups } from "@/lib/data/faqs";
 export const metadata: Metadata = {
   title: "FAQ",
   description:
-    "Pertanyaan yang sering diajukan tentang layanan, pembayaran, dokumen, dan pesanan pada Academic Services Platform.",
+    "Pertanyaan yang sering diajukan tentang layanan, pembayaran, dokumen, dan pesanan pada Pustakin.",
 };
 
 export default function FaqPage() {

@@ -5,7 +5,7 @@ import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 
 export const metadata: Metadata = {
   title: "Atur Ulang Kata Sandi",
-  description: "Atur ulang kata sandi akun Academic Services Platform.",
+  description: "Atur ulang kata sandi akun Pustakin.",
 };
 
 export default function ResetPasswordPage() {

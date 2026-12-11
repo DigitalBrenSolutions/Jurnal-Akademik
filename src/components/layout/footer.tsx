@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { footerNav, siteConfig } from "@/lib/site";
 
 export function Footer() {
@@ -10,9 +11,15 @@ export function Footer() {
       <div className="ft grid gap-[34px] md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div className="about md:col-span-2 lg:col-span-1">
           <div className="logo flex items-center gap-3">
-            <b className="text-[26px] font-bold leading-none tracking-tight">AS</b>
+            <Image
+              src="/pustakin.png"
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 rounded-full object-contain"
+            />
             <small className="max-w-[120px] text-[8.5px] font-medium uppercase leading-[1.35] tracking-[.04em]">
-              Academic Services
+              Pustakin
               <br />
               Layanan Akademik
             </small>

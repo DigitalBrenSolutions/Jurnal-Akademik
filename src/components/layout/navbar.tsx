@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Container } from "@/components/ui/container";
@@ -33,10 +34,17 @@ export function Navbar() {
       )}
     >
       <Container className="nav-in grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-4">
-        <Link href="/" className="logo flex items-center gap-3 justify-self-start" aria-label="Academic Services">
-          <b className="text-[26px] font-bold leading-none tracking-tight">AS</b>
+        <Link href="/" className="logo flex items-center gap-3 justify-self-start" aria-label="Pustakin">
+          <Image
+            src="/pustakin.png"
+            alt=""
+            width={36}
+            height={36}
+            priority
+            className="h-9 w-9 shrink-0 rounded-full object-contain"
+          />
           <small className="hidden max-w-[120px] text-[8.5px] font-medium uppercase leading-[1.35] tracking-[.04em] sm:block">
-            Academic Services
+            Pustakin
             <br />
             Layanan Akademik
           </small>

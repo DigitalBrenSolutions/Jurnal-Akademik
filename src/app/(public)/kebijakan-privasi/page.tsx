@@ -7,7 +7,7 @@ import { privacySections } from "@/lib/data/content";
 export const metadata: Metadata = {
   title: "Kebijakan Privasi",
   description:
-    "Kebijakan privasi Academic Services Platform: data yang dikumpulkan, penggunaannya, penyimpanan, dan hak Anda atas data pribadi.",
+    "Kebijakan privasi Pustakin: data yang dikumpulkan, penggunaannya, penyimpanan, dan hak Anda atas data pribadi.",
 };
 
 export default function KebijakanPrivasiPage() {

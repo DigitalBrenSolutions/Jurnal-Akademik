@@ -5,7 +5,7 @@ export const bankInstructions = [
   {
     bank: "Bank Contoh",
     accountNumber: "1234567890",
-    accountName: "Academic Services Platform",
+    accountName: "Pustakin",
   },
 ];
 

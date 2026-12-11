@@ -7,7 +7,7 @@ import { termsSections } from "@/lib/data/content";
 export const metadata: Metadata = {
   title: "Syarat & Ketentuan",
   description:
-    "Syarat dan ketentuan penggunaan layanan Academic Services Platform, termasuk kewajiban pelanggan dan batasan tanggung jawab.",
+    "Syarat dan ketentuan penggunaan layanan Pustakin, termasuk kewajiban pelanggan dan batasan tanggung jawab.",
 };
 
 export default function SyaratKetentuanPage() {

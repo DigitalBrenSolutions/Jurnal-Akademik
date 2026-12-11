@@ -352,7 +352,7 @@ function buildPayment(input: ExtraPaymentInput): Payment {
       ? {
           bank: "Bank Contoh",
           accountNumber: "1234567890",
-          accountName: "Academic Services Platform",
+          accountName: "Pustakin",
         }
       : undefined,
     proofUploaded: input.proofUploaded,

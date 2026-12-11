@@ -68,7 +68,7 @@ export const aboutSections: ContentSection[] = [
   {
     heading: "Tentang platform",
     paragraphs: [
-      "Academic Services Platform adalah platform digital untuk mengelola layanan pemeriksaan dan pendampingan dokumen akademik secara online. Platform menyatukan katalog layanan, pemesanan, pembayaran, pengelolaan dokumen, dan pemantauan pekerjaan dalam satu sistem.",
+      "Pustakin adalah platform digital untuk mengelola layanan pemeriksaan dan pendampingan dokumen akademik secara online. Platform menyatukan katalog layanan, pemesanan, pembayaran, pengelolaan dokumen, dan pemantauan pekerjaan dalam satu sistem.",
       "Sistem terdiri dari website informasi, portal pelanggan, serta portal admin dan staf yang terhubung ke satu backend dan database.",
     ],
   },

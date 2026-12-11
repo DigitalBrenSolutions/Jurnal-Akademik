@@ -8,7 +8,7 @@ import { siteConfig } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Kontak",
   description:
-    "Hubungi tim Academic Services Platform melalui email, WhatsApp, atau formulir kontak untuk pertanyaan seputar layanan dan pesanan.",
+    "Hubungi tim Pustakin melalui email, WhatsApp, atau formulir kontak untuk pertanyaan seputar layanan dan pesanan.",
 };
 
 const contactChannels = [

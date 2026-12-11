@@ -10,7 +10,7 @@ import { aboutSections, aboutValues } from "@/lib/data/content";
 export const metadata: Metadata = {
   title: "Tentang Kami",
   description:
-    "Academic Services Platform adalah platform digital untuk mengelola layanan pemeriksaan dan pendampingan dokumen akademik secara online.",
+    "Pustakin adalah platform digital untuk mengelola layanan pemeriksaan dan pendampingan dokumen akademik secara online.",
 };
 
 export default function TentangPage() {
@@ -19,7 +19,7 @@ export default function TentangPage() {
       <PageHeader
         breadcrumbs={[{ label: "Beranda", href: "/" }, { label: "Tentang" }]}
         eyebrow="Tentang"
-        title="Tentang Academic Services"
+        title="Tentang Pustakin"
         description="Kami membantu mahasiswa dan peneliti mengelola kebutuhan pemeriksaan serta pendampingan dokumen akademik melalui satu platform yang transparan."
       />
 
