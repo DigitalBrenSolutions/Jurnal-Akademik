@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { Logo } from "@/components/layout/logo";
 import { Container } from "@/components/ui/container";
 import { mainNav } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -27,14 +26,14 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "nav fixed inset-x-0 top-0 z-40 transition-colors",
+        "nav fixed inset-x-0 top-0 z-40 border-b border-[#16161a] transition-colors",
         scrolled
           ? "bg-[rgba(236,236,238,.94)] backdrop-blur"
           : "bg-transparent",
       )}
     >
-      <Container className="nav-in flex items-center gap-7 border-b border-[rgba(22,22,26,.28)] py-4">
-        <Link href="/" className="logo flex items-center gap-3" aria-label="Academic Services">
+      <Container className="nav-in grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-4">
+        <Link href="/" className="logo flex items-center gap-3 justify-self-start" aria-label="Academic Services">
           <b className="text-[26px] font-bold leading-none tracking-tight">AS</b>
           <small className="hidden max-w-[120px] text-[8.5px] font-medium uppercase leading-[1.35] tracking-[.04em] sm:block">
             Academic Services
@@ -45,7 +44,7 @@ export function Navbar() {
 
         <nav
           aria-label="Navigasi utama"
-          className="ml-auto hidden items-center gap-[clamp(14px,2.4vw,40px)] lg:flex"
+          className="hidden items-center justify-center gap-[clamp(12px,2vw,34px)] whitespace-nowrap lg:flex"
         >
           {mainNav.map((item) => (
             <Link
@@ -64,16 +63,16 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-5 lg:ml-0">
+        <div className="flex items-center justify-end gap-5">
           <Link
             href="/login"
-            className="signin text-[10.5px] font-medium uppercase tracking-[.06em] hover:opacity-80"
+            className="signin hidden text-[10.5px] font-medium uppercase tracking-[.06em] hover:opacity-80 sm:inline"
           >
             Masuk
           </Link>
           <Link
             href="/pesan"
-            className="cta text-[10.5px] font-bold uppercase tracking-[.06em] before:content-['[_'] after:content-['_]']"
+            className="cta inline-flex items-center justify-center rounded-full bg-[#9b4f9f] px-5 py-2 text-[10.5px] font-bold uppercase tracking-[.06em] text-white shadow-[0_8px_22px_-8px_rgba(155,79,159,.8)] transition-transform hover:-translate-y-0.5"
           >
             Pesan sekarang
           </Link>
@@ -81,7 +80,7 @@ export function Navbar() {
 
         <button
           type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(22,22,26,.28)] lg:hidden"
+          className="col-start-3 justify-self-end flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(22,22,26,.28)] lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? "Tutup menu" : "Buka menu"}

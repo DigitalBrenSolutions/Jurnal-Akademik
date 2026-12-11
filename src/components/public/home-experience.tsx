@@ -11,7 +11,6 @@ import {
   getFeaturedServices,
   serviceCategories,
 } from "@/lib/data/services";
-import { siteConfig } from "@/lib/site";
 
 /* ------------------------------------------------------------------ */
 /*  Data yang dipakai untuk tekstur kartu 3D (dari katalog aplikasi)  */
@@ -137,6 +136,7 @@ export function HomeExperience() {
         if (!el) return;
         el.style.position = "relative";
         el.style.opacity = "1";
+        el.style.visibility = "visible";
         el.style.padding = "100px 20px 10px";
       });
       return;
@@ -240,7 +240,7 @@ export function HomeExperience() {
       c.fillStyle = "#fff";
       c.textBaseline = "alphabetic";
       let x = 44;
-      let y = 88;
+      const y = 88;
       c.font = "700 25px Inter,sans-serif";
       (d.badges || []).forEach((b) => {
         const w = c.measureText(b.toUpperCase()).width + 34;
@@ -1102,9 +1102,13 @@ export function HomeExperience() {
     };
 
     /* ---------- window weight of scene ---------- */
+    // Bobot "jendela" per scene: datar penuh (1) di tengah scene lalu
+    // turun mulus ke 0 sebelum mencapai scene tetangga, sehingga konten
+    // antar-slide tidak pernah saling menumpuk (ada jarak).
     const Wk = (p: number, k: number, half = 0.07, f = 0.03) => {
-      const c = C(k);
-      return sm((p - (c - half)) / f) * (1 - sm((p - (c + half - f)) / f));
+      const d = Math.abs(p - C(k));
+      const t = clamp((half - d) / f, 0, 1);
+      return t * t * (3 - 2 * t);
     };
 
     const menuMap: Record<number, number> = { 0: 0, 1: 2, 2: 2, 3: 2, 4: 4, 5: 5, 6: 6, 7: 7 };
@@ -1134,9 +1138,10 @@ export function HomeExperience() {
       let best = -1;
       sceneElsRef.current.forEach((el, k) => {
         if (!el) return;
-        const a = Wk(p, k, 0.07, 0.03);
+        const a = Wk(p, k, 0.06, 0.025);
         el.style.opacity = String(a);
-        el.style.transform = `translateY(${(1 - a) * 14}px)`;
+        el.style.transform = `translateY(${(1 - a) * 10}px)`;
+        el.style.visibility = a > 0.001 ? "visible" : "hidden";
         if (a > best) {
           best = a;
           idx = k;

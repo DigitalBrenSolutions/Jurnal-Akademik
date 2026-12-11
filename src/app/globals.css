@@ -187,7 +187,7 @@
 
 .home-exp .counter {
   position: fixed;
-  top: 84px;
+  top: 78px;
   left: clamp(16px, 3vw, 44px);
   z-index: 20;
   font-size: 9.5px;
@@ -245,8 +245,9 @@
 .home-exp .scene {
   position: absolute;
   inset: 0;
-  padding: 130px clamp(16px, 3vw, 44px) 90px;
+  padding: 100px clamp(16px, 3vw, 44px) 80px;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   will-change: opacity, transform;
 }
@@ -331,7 +332,7 @@
 .home-exp #s0 .l {
   position: absolute;
   left: clamp(16px, 3vw, 44px);
-  top: 130px;
+  top: 100px;
   right: clamp(16px, 45vw, 50%);
 }
 .home-exp #s0 .l h1 {
@@ -340,7 +341,7 @@
 .home-exp #s0 .r {
   position: absolute;
   right: clamp(16px, 3vw, 44px);
-  top: 130px;
+  top: 100px;
   width: min(31em, 38vw);
 }
 .home-exp #s0 .r .lead {
@@ -350,7 +351,7 @@
   position: absolute;
   left: clamp(16px, 3vw, 44px);
   right: clamp(16px, 3vw, 44px);
-  bottom: 92px;
+  bottom: 80px;
   display: flex;
   gap: clamp(20px, 4vw, 56px);
 }
