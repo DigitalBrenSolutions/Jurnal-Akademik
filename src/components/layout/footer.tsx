@@ -25,7 +25,7 @@ export function Footer() {
                 <span className="text-base font-bold tracking-tight text-white">
                   {siteConfig.name}
                 </span>
-                <span className="text-xs font-medium text-emerald-400">
+                <span className="text-xs font-medium text-blue-400">
                   Layanan Akademik
                 </span>
               </div>
@@ -35,27 +35,27 @@ export function Footer() {
             </p>
             <address className="mt-6 flex flex-col gap-2.5 text-sm not-italic text-slate-300">
               <span className="inline-flex items-center gap-2.5">
-                <MapPin className="h-4 w-4 shrink-0 text-emerald-400" />
+                <MapPin className="h-4 w-4 shrink-0 text-blue-400" />
                 {siteConfig.contact.address}
               </span>
               <a
                 href={`mailto:${siteConfig.contact.email}`}
-                className="inline-flex items-center gap-2.5 transition-colors hover:text-emerald-400"
+                className="inline-flex items-center gap-2.5 transition-colors hover:text-blue-400"
               >
-                <Mail className="h-4 w-4 shrink-0 text-emerald-400" />
+                <Mail className="h-4 w-4 shrink-0 text-blue-400" />
                 {siteConfig.contact.email}
               </a>
               <a
                 href={siteConfig.contact.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 transition-colors hover:text-emerald-400"
+                className="inline-flex items-center gap-2.5 transition-colors hover:text-blue-400"
               >
-                <MessageCircle className="h-4 w-4 shrink-0 text-emerald-400" />
+                <MessageCircle className="h-4 w-4 shrink-0 text-blue-400" />
                 {siteConfig.contact.whatsapp}
               </a>
               <span className="inline-flex items-center gap-2.5 text-slate-400">
-                <Clock className="h-4 w-4 shrink-0 text-emerald-400" />
+                <Clock className="h-4 w-4 shrink-0 text-blue-400" />
                 {siteConfig.contact.hours}
               </span>
             </address>
@@ -63,7 +63,7 @@ export function Footer() {
 
           {footerNav.map((group) => (
             <div key={group.title}>
-              <h4 className="mb-4 text-xs font-bold uppercase tracking-wider text-emerald-400">
+              <h4 className="mb-4 text-xs font-bold uppercase tracking-wider text-blue-400">
                 {group.title}
               </h4>
               <ul className="grid gap-2.5 text-sm">

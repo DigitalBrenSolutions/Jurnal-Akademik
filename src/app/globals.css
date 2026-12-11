@@ -6,22 +6,22 @@
  * dan aksen Playfair Display (italic editorial).
  */
 @theme {
-  --color-primary: #065f46;
-  --color-primary-soft: #ecfdf5;
+  --color-primary: #1e40af;
+  --color-primary-soft: #eff6ff;
   --color-primary-foreground: #ffffff;
 
-  --color-secondary: #059669;
-  --color-secondary-soft: #d1fae5;
+  --color-secondary: #2563eb;
+  --color-secondary-soft: #dbeafe;
   --color-secondary-foreground: #ffffff;
 
   --color-accent: #d97706;
   --color-accent-soft: #fef3c7;
 
-  --color-background: #f8fafc;
+  --color-background: #ffffff;
   --color-surface: #ffffff;
   --color-foreground: #0f172a;
   --color-muted: #475569;
-  --color-muted-soft: #f1f5f9;
+  --color-muted-soft: #f8fafc;
 
   --color-success: #059669;
   --color-warning: #d97706;
@@ -82,13 +82,13 @@
   font-style: italic;
 }
 
-/* Latar gradasi halus emerald–slate untuk hero & highlight banner. */
+/* Latar gradasi halus putih–biru untuk hero & highlight banner. */
 @utility hero-mesh {
-  background-color: #f8fafc;
+  background-color: #ffffff;
   background-image:
-    radial-gradient(at 88% 12%, rgba(16, 185, 129, 0.11) 0px, transparent 52%),
-    radial-gradient(at 12% 24%, rgba(6, 95, 70, 0.07) 0px, transparent 48%),
-    radial-gradient(at 72% 88%, rgba(217, 119, 6, 0.06) 0px, transparent 44%);
+    radial-gradient(at 88% 12%, rgba(37, 99, 235, 0.09) 0px, transparent 52%),
+    radial-gradient(at 12% 24%, rgba(30, 64, 175, 0.06) 0px, transparent 48%),
+    radial-gradient(at 72% 88%, rgba(14, 165, 233, 0.06) 0px, transparent 44%);
 }
 
 /* Pola grid halus untuk latar section. */

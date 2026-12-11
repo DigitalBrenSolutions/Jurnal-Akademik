@@ -20,7 +20,7 @@ export function PageHeader({
         {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
         <div className="flex flex-col gap-3">
           {eyebrow ? (
-            <span className="inline-flex w-fit items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800">
+            <span className="inline-flex w-fit items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-800">
               {eyebrow}
             </span>
           ) : null}

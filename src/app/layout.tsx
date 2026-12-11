@@ -60,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       className={`${jakarta.variable} ${playfair.variable} ${jetbrainsMono.variable} h-full scroll-smooth antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-background text-foreground selection:bg-emerald-600 selection:text-white">
+      <body className="flex min-h-full flex-col bg-background text-foreground selection:bg-blue-600 selection:text-white">
         {children}
       </body>
     </html>

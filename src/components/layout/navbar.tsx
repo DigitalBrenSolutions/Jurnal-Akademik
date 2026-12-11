@@ -51,7 +51,7 @@ export function Navbar() {
             <span className="text-base font-bold tracking-tight text-slate-900 leading-none">
               {siteConfig.name}
             </span>
-            <span className="mt-0.5 text-[11px] font-medium text-emerald-700 leading-none">
+            <span className="mt-0.5 text-[11px] font-medium text-blue-700 leading-none">
               Layanan Akademik
             </span>
           </div>
@@ -70,7 +70,7 @@ export function Navbar() {
                 className={cn(
                   "rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
                   active
-                    ? "bg-emerald-50 font-semibold text-emerald-800"
+                    ? "bg-blue-50 font-semibold text-blue-800"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
                 )}
               >
@@ -95,7 +95,7 @@ export function Navbar() {
           </Link>
           <Link
             href="/pesan"
-            className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-900/15 transition-all hover:bg-emerald-800 hover:-translate-y-0.5"
+            className="inline-flex items-center gap-1.5 rounded-full bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-900/15 transition-all hover:bg-blue-800 hover:-translate-y-0.5"
           >
             Pesan Sekarang
             <ArrowRight className="h-4 w-4" />
@@ -130,7 +130,7 @@ export function Navbar() {
                   className={cn(
                     "rounded-xl px-3 py-3 text-sm font-medium transition-colors",
                     active
-                      ? "bg-emerald-50 font-semibold text-emerald-800"
+                      ? "bg-blue-50 font-semibold text-blue-800"
                       : "text-slate-700 hover:bg-slate-50",
                   )}
                 >
@@ -156,7 +156,7 @@ export function Navbar() {
               <Link
                 href="/pesan"
                 onClick={() => setOpen(false)}
-                className="rounded-full bg-emerald-700 py-2.5 text-center text-sm font-semibold text-white"
+                className="rounded-full bg-blue-700 py-2.5 text-center text-sm font-semibold text-white"
               >
                 Pesan Sekarang
               </Link>

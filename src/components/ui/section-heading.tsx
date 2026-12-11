@@ -24,14 +24,14 @@ export function SectionHeading({
       )}
     >
       {eyebrow ? (
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800">
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-800">
           {eyebrow}
         </span>
       ) : null}
       <h2 className="text-2xl font-extrabold leading-[1.15] tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
         {title}{" "}
         {accentWord ? (
-          <span className="font-editorial font-bold text-emerald-700">
+          <span className="font-editorial font-bold text-blue-700">
             {accentWord}
           </span>
         ) : null}

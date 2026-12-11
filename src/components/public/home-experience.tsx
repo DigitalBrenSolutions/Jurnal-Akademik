@@ -56,14 +56,14 @@ export function HomeExperience() {
           <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
             {/* Kolom Kiri: Editorial Headline & CTA */}
             <div className="flex flex-col items-start">
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 shadow-xs">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-blue-800 shadow-xs">
+                <span className="h-2 w-2 rounded-full bg-blue-500" />
                 Platform Layanan Akademik Terpadu
               </span>
 
               <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.35rem]">
                 Pemeriksaan &amp; Pendampingan{" "}
-                <span className="font-editorial font-bold text-emerald-700">
+                <span className="font-editorial font-bold text-blue-700">
                   Dokumen Akademik
                 </span>{" "}
                 Secara Online
@@ -76,14 +76,14 @@ export function HomeExperience() {
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <Link
                   href="/pesan"
-                  className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-emerald-900/15 transition-all hover:bg-emerald-800 hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-full bg-blue-700 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-blue-900/15 transition-all hover:bg-blue-800 hover:-translate-y-0.5"
                 >
                   Mulai Pesan Sekarang
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/layanan"
-                  className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-xs transition-all hover:border-emerald-300 hover:bg-emerald-50/50"
+                  className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-xs transition-all hover:border-blue-300 hover:bg-blue-50/50"
                 >
                   Jelajahi Layanan
                 </Link>
@@ -91,15 +91,15 @@ export function HomeExperience() {
 
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-medium text-slate-600">
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  <CheckCircle2 className="h-4 w-4 text-blue-600" />
                   Bisa pesan tanpa buat akun
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  <CheckCircle2 className="h-4 w-4 text-blue-600" />
                   QRIS otomatis &amp; transfer bank
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  <CheckCircle2 className="h-4 w-4 text-blue-600" />
                   Dokumen tersimpan privat
                 </span>
               </div>
@@ -110,7 +110,7 @@ export function HomeExperience() {
               <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[var(--shadow-elevated)] sm:p-7">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
                       <FileCheck2 className="h-5 w-5" />
                     </span>
                     <div>
@@ -122,8 +122,8 @@ export function HomeExperience() {
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                    <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
                     Realtime
                   </span>
                 </div>
@@ -156,7 +156,7 @@ export function HomeExperience() {
                       className={cn(
                         "flex items-center justify-between rounded-2xl border px-4 py-3 text-sm",
                         item.active
-                          ? "border-emerald-200 bg-emerald-50/70"
+                          ? "border-blue-200 bg-blue-50/70"
                           : "border-slate-100 bg-slate-50/70",
                       )}
                     >
@@ -165,7 +165,7 @@ export function HomeExperience() {
                           className={cn(
                             "h-2.5 w-2.5 rounded-full",
                             item.done
-                              ? "bg-emerald-600"
+                              ? "bg-blue-600"
                               : item.active
                                 ? "bg-amber-500"
                                 : "bg-slate-300",
@@ -191,8 +191,8 @@ export function HomeExperience() {
 
                 <div className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5">
                   <div className="rounded-2xl bg-slate-50 p-3.5">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800">
-                      <QrCode className="h-4 w-4 text-emerald-600" />
+                    <div className="flex items-center gap-2 text-xs font-semibold text-blue-800">
+                      <QrCode className="h-4 w-4 text-blue-600" />
                       Pembayaran
                     </div>
                     <p className="mt-1 text-sm font-bold text-slate-900">
@@ -230,9 +230,9 @@ export function HomeExperience() {
               return (
                 <div
                   key={adv.title}
-                  className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-5 transition-colors hover:border-emerald-200 hover:bg-emerald-50/30"
+                  className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-5 transition-colors hover:border-blue-200 hover:bg-blue-50/30"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-800">
                     <Icon className="h-5 w-5" />
                   </span>
                   <h3 className="text-base font-bold text-slate-900">
@@ -260,7 +260,7 @@ export function HomeExperience() {
             />
             <Link
               href="/layanan"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:text-blue-800"
             >
               Lihat semua kategori
               <ArrowRight className="h-4 w-4" />
@@ -291,7 +291,7 @@ export function HomeExperience() {
             />
             <Link
               href="/layanan"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-blue-300 hover:bg-blue-50"
             >
               Lihat semua layanan
               <ArrowRight className="h-4 w-4" />
@@ -349,7 +349,7 @@ export function HomeExperience() {
                   key={step.title}
                   className="flex flex-col gap-3 rounded-2xl border border-border bg-white p-6 shadow-xs"
                 >
-                  <span className="font-mono text-xs font-bold text-emerald-700">
+                  <span className="font-mono text-xs font-bold text-blue-700">
                     LANGKAH 0{index + 1}
                   </span>
                   <h3 className="text-base font-bold text-slate-900">
@@ -369,16 +369,16 @@ export function HomeExperience() {
       <section className="pb-16 sm:pb-20">
         <Container>
           <div className="relative overflow-hidden rounded-3xl bg-slate-900 px-6 py-10 text-white shadow-xl sm:px-12 sm:py-14">
-            <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl" />
+            <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl" />
             <div className="relative grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
               <div>
-                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+                <span className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-300">
                   <Search className="h-3.5 w-3.5" />
                   Pelacakan Pesanan
                 </span>
                 <h2 className="mt-4 text-2xl font-extrabold leading-tight sm:text-3xl lg:text-4xl">
                   Pantau progres pesanan Anda{" "}
-                  <span className="font-editorial font-bold text-emerald-400">
+                  <span className="font-editorial font-bold text-blue-400">
                     secara transparan
                   </span>
                 </h2>
@@ -391,7 +391,7 @@ export function HomeExperience() {
               <div className="flex flex-col items-start gap-3 lg:items-end">
                 <Link
                   href="/lacak"
-                  className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-6 py-3.5 text-sm font-semibold text-slate-950 transition-all hover:bg-emerald-400"
+                  className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3.5 text-sm font-semibold text-slate-950 transition-all hover:bg-blue-400"
                 >
                   Lacak Pesanan Sekarang
                   <ArrowRight className="h-4 w-4" />
@@ -426,7 +426,7 @@ export function HomeExperience() {
                 </Link>
                 <Link
                   href="/kontak"
-                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50"
                 >
                   Hubungi Kami
                 </Link>
@@ -450,7 +450,7 @@ export function HomeExperience() {
                       <ChevronDown
                         className={cn(
                           "h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200",
-                          isOpen && "rotate-180 text-emerald-700",
+                          isOpen && "rotate-180 text-blue-700",
                         )}
                       />
                     </button>
@@ -470,12 +470,12 @@ export function HomeExperience() {
       {/* 8. FINAL CTA */}
       <section className="hero-mesh border-t border-border py-16 sm:py-20">
         <Container className="text-center">
-          <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800">
+          <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-blue-800">
             Mulai Sekarang
           </span>
           <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             Siap memulai pesanan{" "}
-            <span className="font-editorial font-bold text-emerald-700">
+            <span className="font-editorial font-bold text-blue-700">
               dokumen Anda?
             </span>
           </h2>
@@ -487,7 +487,7 @@ export function HomeExperience() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
             <Link
               href="/pesan"
-              className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-emerald-900/15 transition-all hover:bg-emerald-800"
+              className="inline-flex items-center gap-2 rounded-full bg-blue-700 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-blue-900/15 transition-all hover:bg-blue-800"
             >
               Mulai Pesan Sekarang
               <ArrowRight className="h-4 w-4" />
