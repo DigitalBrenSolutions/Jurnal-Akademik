@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { ServiceIcon } from "@/components/services/service-icon";
+import type { ServiceCategory } from "@/types/catalog";
+
+export function CategoryCard({
+  category,
+  serviceCount,
+}: {
+  category: ServiceCategory;
+  serviceCount: number;
+}) {
+  return (
+    <Link
+      href={`/layanan?kategori=${category.slug}`}
+      className="group flex flex-col gap-3 rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-foreground/40"
+    >
+      <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-border text-foreground">
+        <ServiceIcon slug={category.slug} className="h-5 w-5" />
+      </span>
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="text-base font-semibold text-foreground">{category.name}</h3>
+        <ArrowUpRight className="h-4 w-4 text-muted transition-colors group-hover:text-secondary" />
+      </div>
+      <p className="text-sm text-muted">{category.description}</p>
+      <span className="label-micro mt-auto border-t border-border pt-3 text-muted">
+        {serviceCount} layanan
+      </span>
+    </Link>
+  );
+}

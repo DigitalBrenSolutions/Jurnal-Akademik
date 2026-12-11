@@ -1,26 +1,137 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens — sesuai PRD bagian 12.2 (Rekomendasi warna) dan 12.3 (Tipografi).
+ * Warna merupakan rekomendasi awal dan dapat disesuaikan setelah logo final dipilih.
+ */
+@theme {
+  --color-primary: #183b63;
+  --color-primary-soft: #e8eef5;
+  --color-primary-foreground: #ffffff;
+
+  --color-secondary: #3478c8;
+  --color-secondary-soft: #e7f0fa;
+  --color-secondary-foreground: #ffffff;
+
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+  --color-foreground: #172033;
+  --color-muted: #64748b;
+  --color-muted-soft: #f1f5f9;
+
+  --color-success: #16a36a;
+  --color-warning: #e9a23b;
+  --color-danger: #dc4545;
+  --color-border: #e2e8f0;
+
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --radius-card: 1rem;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px -12px rgba(15, 23, 42, 0.18);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Label mikro huruf besar berspasi, khas gaya editorial. */
+@utility label-micro {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Aksen tunggal berupa gradasi magenta–ungu–biru. */
+@utility accent-gradient {
+  background-image: linear-gradient(
+    112deg,
+    #ff5a8a 0%,
+    #d02a9b 32%,
+    #8b3ce6 64%,
+    #3f6ef0 100%
+  );
+}
+
+/* ============================================================
+   TEMA WEBSITE PUBLIK
+   Gaya editorial monokrom: latar netral terang, tipografi huruf
+   besar, garis tipis (hairline), tombol pill, dan satu aksen
+   gradasi. Seluruh aturan dibatasi pada `.site-public` sehingga
+   portal pelanggan (/dashboard) dan portal admin (/admin) tidak
+   terpengaruh.
+   ============================================================ */
+.site-public {
+  --color-primary: #141414;
+  --color-primary-soft: #ececec;
+  --color-primary-foreground: #ffffff;
+
+  --color-secondary: #c0269b;
+  --color-secondary-soft: #fbe9f6;
+  --color-secondary-foreground: #ffffff;
+
+  --color-background: #f4f4f4;
+  --color-surface: #ffffff;
+  --color-foreground: #0e0e0e;
+  --color-muted: #6d6d6d;
+  --color-muted-soft: #f2f2f2;
+
+  --color-border: #dedede;
+  --shadow-card: 0 1px 2px rgba(14, 14, 14, 0.04);
+
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+/*
+ * Aturan berikut ditempatkan di luar @layer agar dapat menimpa utilitas
+ * Tailwind (mis. `rounded-lg`, `text-sm`) — namun hanya di dalam
+ * `.site-public`, sehingga halaman lain tidak terpengaruh.
+ */
+
+/* Tombol: bentuk pill dengan label huruf besar berspasi. */
+.site-public .ui-button {
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Lencana: label mikro huruf besar. */
+.site-public .ui-badge {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Judul halaman dan judul bagian memakai huruf besar, khas editorial. */
+.site-public h1,
+.site-public h2 {
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
 }
