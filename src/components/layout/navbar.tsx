@@ -27,9 +27,9 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "nav fixed inset-x-0 top-0 z-40 border-b border-[#16161a] transition-colors",
+        "nav fixed inset-x-0 top-0 z-40 border-b border-[#d8e4f2] transition-colors",
         scrolled
-          ? "bg-[rgba(236,236,238,.94)] backdrop-blur"
+          ? "bg-[rgba(241,246,253,.94)] backdrop-blur"
           : "bg-transparent",
       )}
     >
@@ -80,7 +80,7 @@ export function Navbar() {
           </Link>
           <Link
             href="/pesan"
-            className="cta inline-flex items-center justify-center rounded-full bg-[#9b4f9f] px-5 py-2 text-[10.5px] font-bold uppercase tracking-[.06em] text-white shadow-[0_8px_22px_-8px_rgba(155,79,159,.8)] transition-transform hover:-translate-y-0.5"
+            className="cta inline-flex items-center justify-center rounded-full bg-[#216cd3] px-5 py-2 text-[10.5px] font-bold uppercase tracking-[.06em] text-white shadow-[0_8px_22px_-8px_rgba(33,108,211,.8)] transition-transform hover:-translate-y-0.5"
           >
             Pesan sekarang
           </Link>
@@ -88,7 +88,7 @@ export function Navbar() {
 
         <button
           type="button"
-          className="col-start-3 justify-self-end flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(22,22,26,.28)] lg:hidden"
+          className="col-start-3 justify-self-end flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(12,35,64,.22)] lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? "Tutup menu" : "Buka menu"}
@@ -99,7 +99,7 @@ export function Navbar() {
       </Container>
 
       {open ? (
-        <div id="mobile-nav" className="border-t border-[rgba(22,22,26,.28)] bg-[#ececee] lg:hidden">
+        <div id="mobile-nav" className="border-t border-[rgba(12,35,64,.22)] bg-[#eef4fb] lg:hidden">
           <Container className="flex flex-col py-2">
             {mainNav.map((item) => (
               <Link
@@ -107,7 +107,7 @@ export function Navbar() {
                 href={item.href}
                 onClick={() => setOpen(false)}
                 className={cn(
-                  "border-b border-[rgba(22,22,26,.28)] py-4 text-[10.5px] font-medium uppercase tracking-[.06em] transition-opacity",
+                  "border-b border-[rgba(12,35,64,.22)] py-4 text-[10.5px] font-medium uppercase tracking-[.06em] transition-opacity",
                   isActive(item.href) ? "opacity-100" : "opacity-80",
                 )}
               >
@@ -119,14 +119,14 @@ export function Navbar() {
                 <Link
                   href="/login"
                   onClick={() => setOpen(false)}
-                  className="rounded-full border border-[rgba(22,22,26,.28)] py-3 text-center text-[10.5px] font-bold uppercase tracking-[.06em]"
+                  className="rounded-full border border-[rgba(12,35,64,.22)] py-3 text-center text-[10.5px] font-bold uppercase tracking-[.06em]"
                 >
                   Masuk
                 </Link>
                 <Link
                   href="/pesan"
                   onClick={() => setOpen(false)}
-                  className="rounded-full bg-[#9b4f9f] py-3 text-center text-[10.5px] font-bold uppercase tracking-[.06em] text-white"
+                  className="rounded-full bg-[#216cd3] py-3 text-center text-[10.5px] font-bold uppercase tracking-[.06em] text-white"
                 >
                   Pesan sekarang
                 </Link>
