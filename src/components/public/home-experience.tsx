@@ -17,10 +17,10 @@ import {
 /* ------------------------------------------------------------------ */
 
 const PAL: [string, string][] = [
-  ["#216cd3", "#0f3a73"],
-  ["#3d86dc", "#1a57a8"],
-  ["#5aa0e8", "#2762ad"],
-  ["#2f7ad6", "#154a8e"],
+  ["#e0636f", "#b13d68"],
+  ["#d56aab", "#9a4aa9"],
+  ["#9b60b9", "#6671b1"],
+  ["#6f96b8", "#4d6e9a"],
 ];
 
 interface CardData {
@@ -361,45 +361,45 @@ export function HomeExperience() {
       cv.width = W;
       cv.height = H;
       const c = cv.getContext("2d")!;
-      c.fillStyle = "#eff4fb";
+      c.fillStyle = "#f4f4f6";
       c.fillRect(0, 0, W, H);
-      c.fillStyle = "#e2ecf8";
+      c.fillStyle = "#e6e6ea";
       c.fillRect(0, 0, 270, H);
-      c.fillStyle = "#0f2f5c";
+      c.fillStyle = "#16161a";
       c.font = "700 40px Inter,sans-serif";
       c.fillText("AS", 36, 70);
       ["Beranda", "Layanan", "Pesanan", "Pembayaran", "Dokumen", "Hasil"].forEach(
         (t, i) => {
           const y = 170 + i * 66;
           if (i === 2) {
-            c.fillStyle = "#0f2f5c";
+            c.fillStyle = "#16161a";
             rr(c, 22, y - 34, 226, 52, 14);
             c.fill();
             c.fillStyle = "#fff";
-          } else c.fillStyle = "#516787";
+          } else c.fillStyle = "#55555c";
           c.font = "500 24px Inter,sans-serif";
           c.fillText(t, 46, y);
         },
       );
-      c.fillStyle = "#0f2f5c";
+      c.fillStyle = "#16161a";
       c.font = "700 38px Inter,sans-serif";
       c.fillText("Dashboard", 320, 76);
-      c.fillStyle = "#516787";
+      c.fillStyle = "#55555c";
       c.font = "600 20px Inter,sans-serif";
       c.fillText("STATUS PESANAN", 320, 150);
       c.fillStyle = "#fff";
       rr(c, 320, 176, 1030, 640, 30);
       c.fill();
-      c.strokeStyle = "rgba(12,35,64,.1)";
+      c.strokeStyle = "rgba(22,22,26,.1)";
       c.lineWidth = 2;
       c.stroke();
-      c.fillStyle = "#516787";
+      c.fillStyle = "#55555c";
       c.font = "600 20px Inter,sans-serif";
       c.fillText("CONTOH TAMPILAN  ·  NOMOR PESANAN", 366, 246);
-      c.fillStyle = "#0f2f5c";
+      c.fillStyle = "#16161a";
       c.font = "700 62px Inter,sans-serif";
       c.fillText("ORD-20261211-0001", 366, 322);
-      c.fillStyle = "#216cd3";
+      c.fillStyle = "#9b4f9f";
       rr(c, 1130, 262, 170, 58, 29);
       c.fill();
       c.fillStyle = "#fff";
@@ -409,13 +409,13 @@ export function HomeExperience() {
       const x0 = 392;
       const gap = 300;
       const y0 = 480;
-      c.strokeStyle = "rgba(12,35,64,.15)";
+      c.strokeStyle = "rgba(22,22,26,.15)";
       c.lineWidth = 6;
       c.beginPath();
       c.moveTo(x0, y0);
       c.lineTo(x0 + gap * 3, y0);
       c.stroke();
-      c.strokeStyle = "#216cd3";
+      c.strokeStyle = "#9b4f9f";
       c.beginPath();
       c.moveTo(x0, y0);
       c.lineTo(x0 + gap * 2, y0);
@@ -424,12 +424,12 @@ export function HomeExperience() {
         const x = x0 + i * gap;
         const done = i < 2;
         const cur = i === 2;
-        c.fillStyle = done ? "#216cd3" : cur ? "#fff" : "#d8e4f2";
+        c.fillStyle = done ? "#9b4f9f" : cur ? "#fff" : "#e1e1e5";
         c.beginPath();
         c.arc(x, y0, 24, 0, 7);
         c.fill();
         if (cur) {
-          c.strokeStyle = "#216cd3";
+          c.strokeStyle = "#9b4f9f";
           c.lineWidth = 7;
           c.stroke();
         }
@@ -442,17 +442,17 @@ export function HomeExperience() {
           c.lineTo(x + 10, y0 - 8);
           c.stroke();
         }
-        c.fillStyle = i <= 2 ? "#0f2f5c" : "#7d8fa6";
+        c.fillStyle = i <= 2 ? "#16161a" : "#8a8a92";
         c.font = "600 24px Inter,sans-serif";
         const w = c.measureText(s).width;
         wrap(c, s, x - Math.min(w, 150) / 2, y0 + 78, 170, 30, 2);
       });
-      c.fillStyle = "#e2ecf8";
+      c.fillStyle = "#e6e6ea";
       c.fillRect(366, 676, 938, 2);
-      c.fillStyle = "#516787";
+      c.fillStyle = "#55555c";
       c.font = "500 24px Inter,sans-serif";
       c.fillText("Estimasi selesai", 366, 740);
-      c.fillStyle = "#0f2f5c";
+      c.fillStyle = "#16161a";
       c.font = "700 34px Inter,sans-serif";
       c.fillText("1 – 2 hari kerja", 366, 786);
       return tex(cv);
@@ -521,7 +521,7 @@ export function HomeExperience() {
       const pg = new THREE.BufferGeometry();
       pg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
       group.add(
-        new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x8fa6c4, size: 0.07 })),
+        new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x6c6c74, size: 0.07 })),
       );
     };
 
@@ -589,19 +589,19 @@ export function HomeExperience() {
       c.fillStyle = "#fff";
       rr(c, 0, 0, W, H, 22);
       c.fill();
-      c.strokeStyle = "rgba(12,35,64,.08)";
+      c.strokeStyle = "rgba(22,22,26,.08)";
       c.lineWidth = 2;
       rr(c, 1, 1, W - 2, H - 2, 22);
       c.stroke();
-      c.fillStyle = "rgba(12,35,64,.62)";
+      c.fillStyle = "rgba(22,22,26,.62)";
       c.fillRect(30, 52, 170, 13);
-      c.fillStyle = "rgba(12,35,64,.3)";
+      c.fillStyle = "rgba(22,22,26,.3)";
       c.fillRect(30, 76, 110, 7);
       if (st >= 1) {
-        c.fillStyle = "rgba(12,35,64,.08)";
+        c.fillStyle = "rgba(22,22,26,.08)";
         rr(c, W - 200, 34, 170, 34, 17);
         c.fill();
-        c.fillStyle = "#516787";
+        c.fillStyle = "#55555c";
         c.font = "600 15px Inter,sans-serif";
         c.textAlign = "center";
         c.fillText("ORD-20261211-0001", W - 115, 56);
@@ -611,11 +611,11 @@ export function HomeExperience() {
       DL.forEach((l, i) => {
         if (l > 0) {
           if (st >= 3 && (i % 3 === 1 || i % 5 === 0)) {
-            c.fillStyle = i % 2 ? "rgba(33,108,211,.28)" : "rgba(90,160,232,.4)";
+            c.fillStyle = i % 2 ? "rgba(255,63,160,.5)" : "rgba(255,210,63,.7)";
             rr(c, 24, y - 5, (W - 60) * l + 12, 18, 4);
             c.fill();
           }
-          c.fillStyle = "rgba(12,35,64,.34)";
+          c.fillStyle = "rgba(22,22,26,.34)";
           c.fillRect(30, y, (W - 60) * l, 7);
         }
         y += l > 0 ? 19 : 14;
@@ -624,11 +624,11 @@ export function HomeExperience() {
         c.save();
         c.translate(W - 118, H - 150);
         c.rotate(-0.18);
-        c.strokeStyle = "#216cd3";
+        c.strokeStyle = "#9b4f9f";
         c.lineWidth = 5;
         rr(c, -78, -28, 156, 56, 12);
         c.stroke();
-        c.fillStyle = "#216cd3";
+        c.fillStyle = "#9b4f9f";
         c.font = "700 28px Inter,sans-serif";
         c.textAlign = "center";
         c.fillText("DIBAYAR", 0, 10);
@@ -637,7 +637,7 @@ export function HomeExperience() {
       if (st >= 2) {
         const qx = 34;
         const qy = H - 170;
-        c.fillStyle = "#0f2f5c";
+        c.fillStyle = "#16161a";
         for (let i = 0; i < 7; i++)
           for (let j = 0; j < 7; j++) {
             if (((i * 7 + j) * 5 + i) % 3 === 0 || (i === 0 && j < 3) || (j === 0 && i < 3))
@@ -645,7 +645,7 @@ export function HomeExperience() {
           }
       }
       if (st >= 4) {
-        c.fillStyle = "#216cd3";
+        c.fillStyle = "#9b4f9f";
         c.fillRect(0, H - 76, W, 76);
         c.fillStyle = "#fff";
         c.font = "700 24px Inter,sans-serif";
@@ -654,7 +654,7 @@ export function HomeExperience() {
         c.beginPath();
         c.arc(44, H - 38, 20, 0, 7);
         c.fill();
-        c.strokeStyle = "#216cd3";
+        c.strokeStyle = "#9b4f9f";
         c.lineWidth = 5;
         c.beginPath();
         c.moveTo(35, H - 38);
@@ -689,7 +689,7 @@ export function HomeExperience() {
       c.font = "700 38px Inter,sans-serif";
       c.textAlign = "center";
       c.fillText("0" + (i + 1), 65, H / 2 + 13);
-      c.fillStyle = "#0f2f5c";
+      c.fillStyle = "#16161a";
       c.font = "700 38px Inter,sans-serif";
       c.textAlign = "left";
       c.fillText(txt, 130, H / 2 + 13);
@@ -701,7 +701,7 @@ export function HomeExperience() {
       cv.width = 64;
       cv.height = 64;
       const c = cv.getContext("2d")!;
-      c.strokeStyle = "rgba(33,108,211,.85)";
+      c.strokeStyle = "rgba(155,79,159,.85)";
       c.lineWidth = 7;
       c.lineCap = "round";
       c.lineJoin = "round";
@@ -724,7 +724,7 @@ export function HomeExperience() {
       grp.add(inner);
       const strip = new THREE.Mesh(
         new THREE.BoxGeometry(24, 0.08, 1.7),
-        new THREE.MeshStandardMaterial({ color: 0xdfe9f6, roughness: 0.7 }),
+        new THREE.MeshStandardMaterial({ color: 0xe6e6ea, roughness: 0.7 }),
       );
       strip.position.set(0, -2.12, 0);
       inner.add(strip);
@@ -868,8 +868,8 @@ export function HomeExperience() {
       const g = (G.t = new THREE.Group());
       g.position.y = Y.t;
       g.rotation.y = 0.2;
-      slab(g, 12.6, 8.6, 1.0, 0.3, 0xe6eef9);
-      slab(g, 13.6, 9.6, 1.3, 0.12, 0xd2ddec, -0.1);
+      slab(g, 12.6, 8.6, 1.0, 0.3, 0xe9e9ec);
+      slab(g, 13.6, 9.6, 1.3, 0.12, 0xd3d3d8, -0.1);
       const sc = new THREE.Mesh(
         new THREE.PlaneGeometry(11.8, 7.62),
         new THREE.MeshBasicMaterial({ map: screenTexture(), toneMapped: false }),
@@ -880,7 +880,7 @@ export function HomeExperience() {
       veil = new THREE.Mesh(
         new THREE.PlaneGeometry(11.8, 7.62),
         new THREE.MeshBasicMaterial({
-          color: 0xe8f0fb,
+          color: 0xe8e8ea,
           transparent: true,
           opacity: 0,
           depthWrite: false,
@@ -909,14 +909,14 @@ export function HomeExperience() {
       const g = (G.st = new THREE.Group());
       g.position.y = Y.st;
       g.rotation.y = 0.2;
-      slab(g, 16, 8.6, 1.0, 0.3, 0xe6eef9);
-      slab(g, 17, 9.6, 1.3, 0.12, 0xd2ddec, -0.1);
+      slab(g, 16, 8.6, 1.0, 0.3, 0xe9e9ec);
+      slab(g, 17, 9.6, 1.3, 0.12, 0xd3d3d8, -0.1);
       tickDots(g, 10, 7, 1.1);
       STEPS.forEach((s, i) => {
         const x = -4.4 + i * 2.95;
         const z = 1.4 - i * 1.0;
         const hgt = 0.5 + i * 0.7;
-        const b = slab(g, 2.7, 2.7, 0.4, hgt, 0xdbe6f4, 0.3);
+        const b = slab(g, 2.7, 2.7, 0.4, hgt, 0xdcdce1, 0.3);
         b.position.x = x;
         b.position.z = z;
         const d: CardData = {
@@ -942,13 +942,13 @@ export function HomeExperience() {
       g.position.y = Y.rg;
       const ped = new THREE.Mesh(
         new THREE.CylinderGeometry(4.6, 4.8, 0.34, 72),
-        new THREE.MeshStandardMaterial({ color: 0xe6eef9, roughness: 0.6 }),
+        new THREE.MeshStandardMaterial({ color: 0xe9e9ec, roughness: 0.6 }),
       );
       ped.position.y = 0.17;
       g.add(ped);
       const rim = new THREE.Mesh(
         new THREE.CylinderGeometry(5.2, 5.4, 0.16, 72),
-        new THREE.MeshStandardMaterial({ color: 0xd2ddec, roughness: 0.7 }),
+        new THREE.MeshStandardMaterial({ color: 0xd3d3d8, roughness: 0.7 }),
       );
       rim.position.y = 0.05;
       g.add(rim);
@@ -992,8 +992,8 @@ export function HomeExperience() {
       const g = (G.fq = new THREE.Group());
       g.position.y = Y.fq;
       g.rotation.y = 0.2;
-      slab(g, 12.6, 8.6, 1.0, 0.3, 0xe6eef9);
-      slab(g, 13.6, 9.6, 1.3, 0.12, 0xd2ddec, -0.1);
+      slab(g, 12.6, 8.6, 1.0, 0.3, 0xe9e9ec);
+      slab(g, 13.6, 9.6, 1.3, 0.12, 0xd3d3d8, -0.1);
       tickDots(g, 9, 7, 1.1);
       FAQ.forEach((f, i) => {
         const it = mkCard(g, faqTexture(i, f[0]), 5.3, 1.07, {
@@ -1045,8 +1045,8 @@ export function HomeExperience() {
       camera = new THREE.PerspectiveCamera(34, 1, 0.1, 300);
       renderer!.outputColorSpace = THREE.SRGBColorSpace;
       renderer!.setPixelRatio(Math.min(devicePixelRatio || 1, dprCap));
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa8bf, 0.6));
-      const dl = new THREE.DirectionalLight(0xeaf2ff, 0.95);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9aa8, 0.6));
+      const dl = new THREE.DirectionalLight(0xfff2dd, 0.95);
       dl.position.set(-8, 14, 10);
       scene.add(dl);
       const rl = new THREE.DirectionalLight(0xbcd0ff, 0.35);
@@ -1060,7 +1060,7 @@ export function HomeExperience() {
         pts.push((Math.random() - 0.5) * 40, (Math.random() - 0.5) * 10 - 1, (Math.random() - 0.5) * 9);
       const pg = new THREE.BufferGeometry();
       pg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-      dots = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x5a7ba6, size: 0.05 }));
+      dots = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x4b4b52, size: 0.05 }));
       scene.add(dots);
       buildTablet();
       buildSteps();

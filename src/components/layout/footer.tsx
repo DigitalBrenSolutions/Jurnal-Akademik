@@ -6,7 +6,7 @@ export function Footer() {
   return (
     <footer
       id="kontak"
-      className="relative z-[6] bg-[#0f2f5c] px-[clamp(16px,3vw,44px)] pb-[30px] pt-16 text-[#eaf1fb]"
+      className="relative z-[6] bg-[#16161a] px-[clamp(16px,3vw,44px)] pb-[30px] pt-16 text-[#e8e8ea]"
     >
       <div className="ft grid gap-[34px] md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div className="about md:col-span-2 lg:col-span-1">
