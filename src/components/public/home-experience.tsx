@@ -1519,7 +1519,7 @@ export function HomeExperience() {
                 <i />
                 Platform layanan akademik terintegrasi
               </span>
-              <h1>Kelola pemeriksaan dan pendampingan dokumen akademik dalam satu platform</h1>
+              <h1>Cek Turnitin dan AI Detector No Repository dan layanan kita</h1>
             </div>
             <div className="r">
               <p className="lead">
