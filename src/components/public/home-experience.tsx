@@ -155,7 +155,6 @@ export function HomeExperience() {
     }
 
     let scene: THREE.Scene, camera: THREE.PerspectiveCamera;
-    let ribbon: THREE.Group, dots: THREE.Points;
     let shadowTex: THREE.CanvasTexture, veil: THREE.Mesh;
     const G: Record<string, THREE.Group> = {};
     interface CardItem {
@@ -568,288 +567,6 @@ export function HomeExperience() {
       return it;
     };
 
-    /* ---------- ribbon (hero + finale) ---------- */
-    const GATES = [-8.4, -2.8, 2.8, 8.4];
-    const GN = ["Pesanan dibuat", "Pembayaran terverifikasi", "Pengerjaan dokumen", "Hasil dikirim"];
-    const PX0 = -11.2;
-    const PX1 = 11.2;
-    const NDOC = 5;
-    const DL = [
-      0.62, 0.94, 0.9, 0.96, 0.82, 0.94, 0.7, 0, 0.95, 0.88, 0.93, 0.78, 0.96, 0.9, 0.55, 0,
-      0.92, 0.85, 0.94, 0.6,
-    ];
-
-    const docTexture = (st: number) => {
-      const W = 420;
-      const H = 590;
-      const cv = document.createElement("canvas");
-      cv.width = W;
-      cv.height = H;
-      const c = cv.getContext("2d")!;
-      c.fillStyle = "#fff";
-      rr(c, 0, 0, W, H, 22);
-      c.fill();
-      c.strokeStyle = "rgba(22,22,26,.08)";
-      c.lineWidth = 2;
-      rr(c, 1, 1, W - 2, H - 2, 22);
-      c.stroke();
-      c.fillStyle = "rgba(22,22,26,.62)";
-      c.fillRect(30, 52, 170, 13);
-      c.fillStyle = "rgba(22,22,26,.3)";
-      c.fillRect(30, 76, 110, 7);
-      if (st >= 1) {
-        c.fillStyle = "rgba(22,22,26,.08)";
-        rr(c, W - 200, 34, 170, 34, 17);
-        c.fill();
-        c.fillStyle = "#55555c";
-        c.font = "600 15px Inter,sans-serif";
-        c.textAlign = "center";
-        c.fillText("ORD-20261211-0001", W - 115, 56);
-        c.textAlign = "left";
-      }
-      let y = 118;
-      DL.forEach((l, i) => {
-        if (l > 0) {
-          if (st >= 3 && (i % 3 === 1 || i % 5 === 0)) {
-            c.fillStyle = i % 2 ? "rgba(255,63,160,.5)" : "rgba(255,210,63,.7)";
-            rr(c, 24, y - 5, (W - 60) * l + 12, 18, 4);
-            c.fill();
-          }
-          c.fillStyle = "rgba(22,22,26,.34)";
-          c.fillRect(30, y, (W - 60) * l, 7);
-        }
-        y += l > 0 ? 19 : 14;
-      });
-      if (st >= 2) {
-        c.save();
-        c.translate(W - 118, H - 150);
-        c.rotate(-0.18);
-        c.strokeStyle = "#9b4f9f";
-        c.lineWidth = 5;
-        rr(c, -78, -28, 156, 56, 12);
-        c.stroke();
-        c.fillStyle = "#9b4f9f";
-        c.font = "700 28px Inter,sans-serif";
-        c.textAlign = "center";
-        c.fillText("DIBAYAR", 0, 10);
-        c.restore();
-      }
-      if (st >= 2) {
-        const qx = 34;
-        const qy = H - 170;
-        c.fillStyle = "#16161a";
-        for (let i = 0; i < 7; i++)
-          for (let j = 0; j < 7; j++) {
-            if (((i * 7 + j) * 5 + i) % 3 === 0 || (i === 0 && j < 3) || (j === 0 && i < 3))
-              c.fillRect(qx + i * 9, qy + j * 9, 7, 7);
-          }
-      }
-      if (st >= 4) {
-        c.fillStyle = "#9b4f9f";
-        c.fillRect(0, H - 76, W, 76);
-        c.fillStyle = "#fff";
-        c.font = "700 24px Inter,sans-serif";
-        c.textAlign = "left";
-        c.fillText("HASIL DIKIRIM", 78, H - 30);
-        c.beginPath();
-        c.arc(44, H - 38, 20, 0, 7);
-        c.fill();
-        c.strokeStyle = "#9b4f9f";
-        c.lineWidth = 5;
-        c.beginPath();
-        c.moveTo(35, H - 38);
-        c.lineTo(42, H - 30);
-        c.lineTo(54, H - 46);
-        c.stroke();
-        c.globalCompositeOperation = "destination-in";
-        rr(c, 0, 0, W, H, 22);
-        c.fill();
-      }
-      return tex(cv);
-    };
-
-    const gateLabelTexture = (i: number, txt: string) => {
-      const W = 640;
-      const H = 130;
-      const cv = document.createElement("canvas");
-      cv.width = W;
-      cv.height = H;
-      const c = cv.getContext("2d")!;
-      c.fillStyle = "rgba(255,255,255,.94)";
-      rr(c, 6, 6, W - 12, H - 12, 50);
-      c.fill();
-      const g = c.createLinearGradient(0, 0, H, H);
-      g.addColorStop(0, PAL[i][0]);
-      g.addColorStop(1, PAL[i][1]);
-      c.fillStyle = g;
-      c.beginPath();
-      c.arc(65, H / 2, 40, 0, 7);
-      c.fill();
-      c.fillStyle = "#fff";
-      c.font = "700 38px Inter,sans-serif";
-      c.textAlign = "center";
-      c.fillText("0" + (i + 1), 65, H / 2 + 13);
-      c.fillStyle = "#16161a";
-      c.font = "700 38px Inter,sans-serif";
-      c.textAlign = "left";
-      c.fillText(txt, 130, H / 2 + 13);
-      return tex(cv);
-    };
-
-    const chevTexture = () => {
-      const cv = document.createElement("canvas");
-      cv.width = 64;
-      cv.height = 64;
-      const c = cv.getContext("2d")!;
-      c.strokeStyle = "rgba(155,79,159,.85)";
-      c.lineWidth = 7;
-      c.lineCap = "round";
-      c.lineJoin = "round";
-      c.beginPath();
-      c.moveTo(20, 14);
-      c.lineTo(40, 32);
-      c.lineTo(20, 50);
-      c.stroke();
-      const t = new THREE.CanvasTexture(cv);
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(22, 1);
-      t.colorSpace = THREE.SRGBColorSpace;
-      return t;
-    };
-
-    const buildRibbon = () => {
-      const grp = new THREE.Group();
-      const inner = new THREE.Group();
-      inner.rotation.y = -0.4;
-      grp.add(inner);
-      const strip = new THREE.Mesh(
-        new THREE.BoxGeometry(24, 0.08, 1.7),
-        new THREE.MeshStandardMaterial({ color: 0xe6e6ea, roughness: 0.7 }),
-      );
-      strip.position.set(0, -2.12, 0);
-      inner.add(strip);
-      const belt = new THREE.Mesh(
-        new THREE.PlaneGeometry(24, 1.3),
-        new THREE.MeshBasicMaterial({
-          map: chevTexture(),
-          transparent: true,
-          depthWrite: false,
-          opacity: 0.95,
-        }),
-      );
-      belt.rotation.x = -Math.PI / 2;
-      belt.position.y = -2.06;
-      inner.add(belt);
-      const rings: THREE.Mesh[] = [];
-      const labels: THREE.Mesh[] = [];
-      GATES.forEach((x, i) => {
-        const rm = new THREE.MeshStandardMaterial({
-          color: PAL[i][0] as unknown as number,
-          emissive: PAL[i][0] as unknown as number,
-          emissiveIntensity: 0.3,
-          roughness: 0.4,
-        });
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(2.25, 0.085, 14, 72), rm);
-        ring.rotation.y = Math.PI / 2;
-        ring.position.set(x, 0.3, 0);
-        inner.add(ring);
-        rings.push(ring);
-        const r2 = new THREE.Mesh(
-          new THREE.TorusGeometry(1.95, 0.03, 10, 64),
-          new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 }),
-        );
-        r2.rotation.y = Math.PI / 2;
-        r2.position.set(x, 0.3, 0);
-        inner.add(r2);
-        const pad = new THREE.Mesh(
-          new THREE.CircleGeometry(2.7, 40),
-          new THREE.MeshBasicMaterial({
-            map: shadowTex,
-            transparent: true,
-            opacity: 0.4,
-            depthWrite: false,
-          }),
-        );
-        pad.rotation.x = -Math.PI / 2;
-        pad.position.set(x, -2.04, 0);
-        inner.add(pad);
-        const lab = new THREE.Mesh(
-          new THREE.PlaneGeometry(3.7, 0.75),
-          new THREE.MeshBasicMaterial({
-            map: gateLabelTexture(i, GN[i]),
-            transparent: true,
-            toneMapped: false,
-          }),
-        );
-        lab.position.set(x, 3.05, 0);
-        lab.rotation.y = 0.4;
-        inner.add(lab);
-        labels.push(lab);
-      });
-      const dt = [0, 1, 2, 3, 4].map(docTexture);
-      const docs: THREE.Mesh[] = [];
-      for (let i = 0; i < NDOC; i++) {
-        const m = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.8, 2.52),
-          new THREE.MeshStandardMaterial({
-            map: dt[0],
-            transparent: true,
-            roughness: 0.8,
-            side: THREE.DoubleSide,
-          }),
-        );
-        m.rotation.order = "YXZ";
-        inner.add(m);
-        docs.push(m);
-      }
-      grp.userData = { belt, rings, labels, docs, dt };
-      return grp;
-    };
-
-    /* Array bantu agar tidak mengalokasikan objek baru tiap frame. */
-    const ribbonGlow = [0, 0, 0, 0];
-
-    const updateRibbon = (t: number) => {
-      const u = ribbon.userData as {
-        belt: THREE.Mesh;
-        rings: THREE.Mesh[];
-        labels: THREE.Mesh[];
-        docs: THREE.Mesh[];
-        dt: THREE.Texture[];
-      };
-      const glow = ribbonGlow;
-      glow[0] = glow[1] = glow[2] = glow[3] = 0;
-      (u.belt.material as THREE.MeshBasicMaterial).map!.offset.x = -(t * 0.3) % 1;
-      u.docs.forEach((m, i) => {
-        const s = (t * 0.05 + i / NDOC) % 1;
-        const x = lerp(PX0, PX1, s);
-        let st = 0;
-        GATES.forEach((g, j) => {
-          if (x > g) st = j + 1;
-          glow[j] = Math.max(glow[j], Math.exp(-Math.pow(x - g, 2) / 1.1));
-        });
-        const mmat = m.material as THREE.MeshStandardMaterial;
-        if (mmat.map !== u.dt[st]) mmat.map = u.dt[st];
-        const a = sm(s / 0.05) * (1 - sm((s - 0.95) / 0.05));
-        m.position.set(x, 0.35 + Math.sin(t * 1.4 + i * 2) * 0.13, 0);
-        m.rotation.set(
-          Math.sin(t * 0.8 + i) * 0.05,
-          0.25 + Math.sin(t * 0.7 + i) * 0.07,
-          Math.sin(t * 1.1 + i) * 0.04,
-        );
-        (m.material as THREE.MeshStandardMaterial).opacity = a;
-        m.scale.setScalar(0.85 + 0.15 * a);
-      });
-      u.rings.forEach((r, j) => {
-        const rm = r.material as THREE.MeshStandardMaterial;
-        rm.emissiveIntensity = 0.3 + 1.3 * glow[j];
-        r.scale.setScalar(1 + 0.05 * glow[j]);
-      });
-      u.labels.forEach((l, j) => {
-        l.position.y = 3.05 + glow[j] * 0.15;
-      });
-    };
-
     /* ---------- build worlds ---------- */
     const POS_A = [
       [-2.9, -1.7],
@@ -1053,20 +770,10 @@ export function HomeExperience() {
       rl.position.set(10, 2, -6);
       scene.add(rl);
       shadowTex = shadowTexture();
-      ribbon = buildRibbon();
-      scene.add(ribbon);
-      const pts: number[] = [];
-      for (let i = 0; i < 170; i++)
-        pts.push((Math.random() - 0.5) * 40, (Math.random() - 0.5) * 10 - 1, (Math.random() - 0.5) * 9);
-      const pg = new THREE.BufferGeometry();
-      pg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-      dots = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x4b4b52, size: 0.05 }));
-      scene.add(dots);
       buildTablet();
       buildSteps();
       buildRing();
       buildFaq();
-      updateRibbon(0);
     };
 
     let W = 0;
@@ -1189,19 +896,6 @@ export function HomeExperience() {
           );
         if (hintRef.current)
           hintRef.current.textContent = idx === NS - 1 ? "Selesai" : "Jelajahi lebih lanjut";
-      }
-
-      /* ribbon: hanya pada scene hero. Scene CTA ("Siap memulai pesanan
-         Anda?") sengaja tidak memakai animasi 3D di belakangnya lagi. */
-      const wr0 = Wk(p, 0, 0.095, 0.05);
-      const rv = wr0 > 0.003;
-      ribbon.visible = dots.visible = rv;
-      if (rv) {
-        ribbon.position.y = dots.position.y = -2.1;
-        const sc = (W / H < 1 ? 0.42 : 0.82) * (0.88 + 0.12 * wr0);
-        ribbon.scale.setScalar(sc);
-        dots.scale.setScalar(sc);
-        updateRibbon(reduce ? 8 : T0);
       }
 
       /* tablet */
@@ -1344,14 +1038,12 @@ export function HomeExperience() {
 
       /* camera */
       camAt(p);
-      if (W / H < 1) look.y -= 2.6 * wr0;
       const asp = W / H;
       const push = asp < 1 ? 1 + (1 - asp) * 0.95 : 1;
       camOff.copy(camPos).sub(look).multiplyScalar(push);
       camera.position.copy(look).add(camOff);
-      const amp = wr0 > 0.5 ? 1 : 0.6;
-      camera.position.x += smx * 1.0 * amp;
-      camera.position.y -= smy * 0.55 * amp;
+      camera.position.x += smx * 1.0;
+      camera.position.y -= smy * 0.55;
       camera.lookAt(look);
       renderer!.render(scene, camera);
     };
@@ -1520,12 +1212,21 @@ export function HomeExperience() {
                 Platform layanan akademik terintegrasi
               </span>
               <h1>Cek Turnitin No Repository &amp; AI Detector, Parafrase &amp; Penyuntingan, Konsultasi Skripsi–Tesis, hingga Pendampingan Publikasi Jurnal</h1>
-            </div>
-            <div className="r">
               <p className="lead">
                 Pilih layanan, unggah dokumen, bayar melalui QRIS otomatis atau transfer bank, lalu
                 pantau progres pesanan Anda secara transparan hingga hasil dikirimkan.
               </p>
+              <div className="stats">
+                <div className="stat">
+                  Layanan aktif<b>{totalServices}</b>
+                </div>
+                <div className="stat">
+                  Kategori<b>{categories.length}</b>
+                </div>
+                <div className="stat">
+                  Pembayaran<b>QRIS</b>
+                </div>
+              </div>
               <div className="row">
                 <a className="pill" href="#" onClick={(e) => handleDataGo(e, 2)}>
                   Jelajahi Layanan
@@ -1535,15 +1236,37 @@ export function HomeExperience() {
                 </a>
               </div>
             </div>
-            <div className="stats">
-              <div className="stat">
-                Layanan aktif<b>{totalServices}</b>
+            <div className="r" aria-hidden="true">
+              <div className="hcard hcard-stat">
+                <span className="hcard-label">Katalog layanan</span>
+                <span className="hcard-big">
+                  {totalServices}
+                  <i>+</i>
+                </span>
+                <span className="hcard-sub">tersedia di {categories.length} kategori</span>
               </div>
-              <div className="stat">
-                Kategori<b>{categories.length}</b>
+              <div className="hcard hcard-main">
+                <div className="hcard-head">
+                  <span className="hcard-dot" />
+                  <span className="hcard-titles">
+                    <b>Progres pesanan</b>
+                    <span>Terpantau secara transparan</span>
+                  </span>
+                  <span className="hcard-chip">Realtime</span>
+                </div>
+                <ul className="hcard-list">
+                  {advantages.slice(0, 3).map((a) => (
+                    <li key={a.title}>
+                      <i />
+                      {a.title}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div className="stat">
-                Pembayaran<b>QRIS</b>
+              <div className="hcard hcard-mini">
+                <span className="hcard-label">Pembayaran</span>
+                <span className="hcard-big">QRIS otomatis</span>
+                <span className="hcard-sub">Transfer bank juga tersedia</span>
               </div>
             </div>
           </section>
