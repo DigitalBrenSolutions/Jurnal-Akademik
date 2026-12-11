@@ -1,55 +1,54 @@
 import Link from "next/link";
-import { Mail, MapPin, MessageCircle, Clock } from "lucide-react";
-import { Logo } from "@/components/layout/logo";
-import { Container } from "@/components/ui/container";
 import { footerNav, siteConfig } from "@/lib/site";
 
 export function Footer() {
   return (
-    <footer className="mt-auto bg-primary text-white">
-      <Container className="grid gap-10 py-12 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
-        <div className="flex flex-col gap-4">
-          <Logo variant="light" />
-          <p className="max-w-sm text-sm text-white/70">{siteConfig.description}</p>
-          <ul className="flex flex-col gap-2 text-sm text-white/80">
-            <li className="flex items-start gap-2">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
-              <span>{siteConfig.contact.address}</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
-              <a href={`mailto:${siteConfig.contact.email}`} className="hover:text-white">
-                {siteConfig.contact.email}
-              </a>
-            </li>
-            <li className="flex items-start gap-2">
-              <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
-              <a
-                href={siteConfig.contact.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-white"
-              >
-                {siteConfig.contact.whatsapp}
-              </a>
-            </li>
-            <li className="flex items-start gap-2">
-              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
-              <span>{siteConfig.contact.hours}</span>
-            </li>
-          </ul>
+    <footer
+      id="kontak"
+      className="relative z-[6] bg-[#16161a] px-[clamp(16px,3vw,44px)] pb-[30px] pt-16 text-[#e8e8ea]"
+    >
+      <div className="ft grid gap-[34px] md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+        <div className="about md:col-span-2 lg:col-span-1">
+          <div className="logo flex items-center gap-3">
+            <b className="text-[26px] font-bold leading-none tracking-tight">AS</b>
+            <small className="max-w-[120px] text-[8.5px] font-medium uppercase leading-[1.35] tracking-[.04em]">
+              Academic Services
+              <br />
+              Layanan Akademik
+            </small>
+          </div>
+          <p className="mt-4 max-w-[30em] text-[12.5px] leading-[1.7] opacity-70">
+            {siteConfig.description}
+          </p>
+          <address className="mt-5 text-[12.5px] not-italic leading-[1.9] opacity-90">
+            {siteConfig.contact.address}
+            <br />
+            <a href={`mailto:${siteConfig.contact.email}`} className="hover:underline">
+              {siteConfig.contact.email}
+            </a>
+            <br />
+            <a
+              href={siteConfig.contact.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline"
+            >
+              {siteConfig.contact.whatsapp}
+            </a>
+            <br />
+            {siteConfig.contact.hours}
+          </address>
         </div>
 
         {footerNav.map((group) => (
-          <div key={group.title} className="flex flex-col gap-3">
-            <h3 className="label-micro text-white/50">{group.title}</h3>
-            <ul className="flex flex-col gap-2">
+          <div key={group.title}>
+            <h4 className="mb-[18px] text-[9.5px] font-bold uppercase tracking-[.1em] opacity-55">
+              {group.title}
+            </h4>
+            <ul className="grid gap-2.5 text-[13px]">
               {group.links.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-white/70 transition-colors hover:text-white"
-                  >
+                  <Link href={link.href} className="hover:underline">
                     {link.label}
                   </Link>
                 </li>
@@ -57,18 +56,14 @@ export function Footer() {
             </ul>
           </div>
         ))}
-      </Container>
+      </div>
 
-      <div className="border-t border-white/10">
-        <Container className="flex flex-col gap-2 py-5 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            &copy; {siteConfig.legalName}. Seluruh hak dilindungi.
-          </p>
-          <p>
-            Skor atau hasil pemeriksaan ditentukan oleh penyedia layanan pemeriksaan
-            dan tidak dijamin oleh platform.
-          </p>
-        </Container>
+      <div className="copy mt-14 grid gap-1.5 border-t border-white/15 pt-5 text-[11px] opacity-60">
+        <span>© {siteConfig.legalName}. Seluruh hak dilindungi.</span>
+        <span>
+          Skor atau hasil pemeriksaan ditentukan oleh penyedia layanan pemeriksaan dan tidak
+          dijamin oleh platform.
+        </span>
       </div>
     </footer>
   );
