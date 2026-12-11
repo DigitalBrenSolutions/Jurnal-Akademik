@@ -1519,7 +1519,7 @@ export function HomeExperience() {
                 <i />
                 Platform layanan akademik terintegrasi
               </span>
-              <h1>Cek Turnitin dan AI Detector No Repository dan layanan kita</h1>
+              <h1>Cek Turnitin No Repository &amp; AI Detector, Parafrase &amp; Penyuntingan, Konsultasi Skripsi–Tesis, hingga Pendampingan Publikasi Jurnal</h1>
             </div>
             <div className="r">
               <p className="lead">
