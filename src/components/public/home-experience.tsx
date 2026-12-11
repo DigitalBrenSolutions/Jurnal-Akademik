@@ -114,12 +114,24 @@ export function HomeExperience() {
     const stage = stageRef.current;
     if (!canvas || !stage) return;
 
+    let disposed = false;
+
+    /* Kualitas adaptif berdasar kemampuan perangkat (bukan user-agent):
+       perangkat kelas bawah memakai pixel ratio dan pengali kualitas yang
+       lebih rendah agar animasi tetap lancar. */
+    const cores = navigator.hardwareConcurrency || 8;
+    const deviceMemory =
+      (navigator as Navigator & { deviceMemory?: number }).deviceMemory || 8;
+    const lowPower =
+      cores <= 4 || deviceMemory <= 4 || Math.min(innerWidth, innerHeight) < 820;
+    const dprCap = lowPower ? 1.5 : 2;
+
     let renderer: THREE.WebGLRenderer | null = null;
     let ok = true;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
-        antialias: true,
+        antialias: cores > 4,
         alpha: true,
         powerPreference: "high-performance",
       });
@@ -165,6 +177,7 @@ export function HomeExperience() {
     const Y = { t: -30, st: -62, rg: -94, fq: -126, r2: -158 };
     const look = new THREE.Vector3();
     const camPos = new THREE.Vector3();
+    const camOff = new THREE.Vector3();
 
     /* ---------- helpers canvas texture ---------- */
     const rr = (
@@ -793,6 +806,9 @@ export function HomeExperience() {
       return grp;
     };
 
+    /* Array bantu agar tidak mengalokasikan objek baru tiap frame. */
+    const ribbonGlow = [0, 0, 0, 0];
+
     const updateRibbon = (t: number) => {
       const u = ribbon.userData as {
         belt: THREE.Mesh;
@@ -801,7 +817,8 @@ export function HomeExperience() {
         docs: THREE.Mesh[];
         dt: THREE.Texture[];
       };
-      const glow = [0, 0, 0, 0];
+      const glow = ribbonGlow;
+      glow[0] = glow[1] = glow[2] = glow[3] = 0;
       (u.belt.material as THREE.MeshBasicMaterial).map!.offset.x = -(t * 0.3) % 1;
       u.docs.forEach((m, i) => {
         const s = (t * 0.05 + i / NDOC) % 1;
@@ -1027,7 +1044,7 @@ export function HomeExperience() {
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(34, 1, 0.1, 300);
       renderer!.outputColorSpace = THREE.SRGBColorSpace;
-      renderer!.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      renderer!.setPixelRatio(Math.min(devicePixelRatio || 1, dprCap));
       scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9aa8, 0.6));
       const dl = new THREE.DirectionalLight(0xfff2dd, 0.95);
       dl.position.set(-8, 14, 10);
@@ -1072,12 +1089,14 @@ export function HomeExperience() {
     let smx = 0;
     let smy = 0;
     let visible = true;
-    let clock: THREE.Clock | null = null;
+    let lastT = 0;
     let T0 = 0;
     let ray: THREE.Raycaster;
     const ndc = new THREE.Vector2();
     let hoverItem: (typeof items)[number] | null = null;
     let ptrOn = false;
+    let pickTick = 0;
+    let rafId = 0;
 
     const setNdc = (e: PointerEvent) => {
       ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
@@ -1123,10 +1142,13 @@ export function HomeExperience() {
     let lastStep = -9;
     let lastFeat = -9;
     let lastFaq = -9;
+    const sceneOpacity: number[] = sceneElsRef.current.map(() => -1);
     const frame = () => {
-      requestAnimationFrame(frame);
+      rafId = requestAnimationFrame(frame);
       if (!visible) return;
-      const dt = Math.min(clock!.getDelta(), 0.05);
+      const now = performance.now();
+      const dt = Math.min((now - lastT) / 1000, 0.05);
+      lastT = now;
       T0 += dt;
       cur += (target - cur) * (reduce ? 1 : Math.min(1, dt * 5.5));
       smx += (mx - smx) * Math.min(1, dt * 3);
@@ -1139,9 +1161,14 @@ export function HomeExperience() {
       sceneElsRef.current.forEach((el, k) => {
         if (!el) return;
         const a = Wk(p, k, 0.06, 0.025);
-        el.style.opacity = String(a);
-        el.style.transform = `translateY(${(1 - a) * 10}px)`;
-        el.style.visibility = a > 0.001 ? "visible" : "hidden";
+        /* Tulis ke DOM hanya saat nilai berubah agar tidak memicu style
+           recalc tiap frame ketika halaman diam. */
+        if (a !== sceneOpacity[k]) {
+          sceneOpacity[k] = a;
+          el.style.opacity = String(a);
+          el.style.transform = `translateY(${(1 - a) * 10}px)`;
+          el.style.visibility = a > 0.001 ? "visible" : "hidden";
+        }
         if (a > best) {
           best = a;
           idx = k;
@@ -1164,16 +1191,14 @@ export function HomeExperience() {
           hintRef.current.textContent = idx === NS - 1 ? "Selesai" : "Jelajahi lebih lanjut";
       }
 
-      /* ribbon: hero + finale */
+      /* ribbon: hanya pada scene hero. Scene CTA ("Siap memulai pesanan
+         Anda?") sengaja tidak memakai animasi 3D di belakangnya lagi. */
       const wr0 = Wk(p, 0, 0.095, 0.05);
-      const wr1 = Wk(p, 7, 0.095, 0.05);
-      const rv = wr0 > 0.003 || wr1 > 0.003;
+      const rv = wr0 > 0.003;
       ribbon.visible = dots.visible = rv;
       if (rv) {
-        const by = wr1 > wr0 ? Y.r2 - 2.1 : -2.1;
-        ribbon.position.y = dots.position.y = by;
-        const sc =
-          (W / H < 1 ? 0.42 : wr1 > wr0 ? 0.7 : 0.82) * (0.88 + 0.12 * Math.max(wr0, wr1));
+        ribbon.position.y = dots.position.y = -2.1;
+        const sc = (W / H < 1 ? 0.42 : 0.82) * (0.88 + 0.12 * wr0);
         ribbon.scale.setScalar(sc);
         dots.scale.setScalar(sc);
         updateRibbon(reduce ? 8 : T0);
@@ -1314,20 +1339,52 @@ export function HomeExperience() {
       items.forEach((it) => {
         it.hov += ((it === hoverItem ? 1 : 0) - it.hov) * Math.min(1, dt * 9);
       });
-      if (ptrOn) pick();
+      /* Raycast di-throttle (tiap 2 frame) agar tidak membebani main thread. */
+      if (ptrOn && (pickTick++ & 1) === 0) pick();
 
       /* camera */
       camAt(p);
-      if (W / H < 1) look.y -= 2.6 * Math.max(wr0, wr1);
+      if (W / H < 1) look.y -= 2.6 * wr0;
       const asp = W / H;
       const push = asp < 1 ? 1 + (1 - asp) * 0.95 : 1;
-      const off = camPos.clone().sub(look).multiplyScalar(push);
-      camera.position.copy(look).add(off);
-      const amp = wr0 > 0.5 || wr1 > 0.5 ? 1 : 0.6;
+      camOff.copy(camPos).sub(look).multiplyScalar(push);
+      camera.position.copy(look).add(camOff);
+      const amp = wr0 > 0.5 ? 1 : 0.6;
       camera.position.x += smx * 1.0 * amp;
       camera.position.y -= smy * 0.55 * amp;
       camera.lookAt(look);
       renderer!.render(scene, camera);
+    };
+
+    /* Hentikan render loop saat tab tidak terlihat; jalankan lagi saat aktif. */
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else if (!rafId) {
+        lastT = performance.now();
+        frame();
+      }
+    };
+
+    /* Bersihkan resource GPU/WebGL ketika komponen dilepas. */
+    const disposeScene = () => {
+      if (scene) {
+        scene.traverse((obj) => {
+          const o = obj as THREE.Object3D & {
+            geometry?: THREE.BufferGeometry;
+            material?: THREE.Material | THREE.Material[];
+          };
+          o.geometry?.dispose();
+          const mat = o.material;
+          const mats = Array.isArray(mat) ? mat : mat ? [mat] : [];
+          mats.forEach((m) => {
+            (m as THREE.Material & { map?: THREE.Texture | null }).map?.dispose();
+            m.dispose();
+          });
+        });
+      }
+      renderer?.dispose();
     };
 
     const onResize = () => {
@@ -1357,20 +1414,23 @@ export function HomeExperience() {
     const start = () => {
       init();
       ray = new THREE.Raycaster();
-      clock = new THREE.Clock();
+      lastT = performance.now();
       resize();
       readScroll();
       cur = target;
       window.addEventListener("resize", onResize);
       window.addEventListener("scroll", onScroll, { passive: true });
       window.addEventListener("pointermove", onPointerMove, { passive: true });
+      document.addEventListener("visibilitychange", onVisibility);
       canvas.addEventListener("pointerdown", onPointerDown);
       canvas.addEventListener("pointerleave", onPointerLeave);
       canvas.addEventListener("click", onClick);
       frame();
     };
 
-    const go = () => start();
+    const go = () => {
+      if (!disposed) start();
+    };
     if (document.fonts && (document.fonts as FontFaceSet).load) {
       Promise.all(
         ["500 20px Inter", "600 20px Inter", "700 20px Inter"].map((f) =>
@@ -1378,18 +1438,21 @@ export function HomeExperience() {
         ),
       ).then(go, go);
       setTimeout(() => {
-        if (!scene) go();
+        if (!disposed && !scene) go();
       }, 2500);
     } else go();
 
     return () => {
+      disposed = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointerleave", onPointerLeave);
       canvas.removeEventListener("click", onClick);
-      renderer?.dispose();
+      disposeScene();
     };
   }, []);
 

@@ -249,7 +249,15 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  will-change: opacity, transform;
+}
+/*
+ * Hero (scene 1) ditampilkan langsung agar teks utama dapat dicat sebelum
+ * JavaScript selesai dimuat (memperbaiki LCP). Skrip 3D akan mengambil alih
+ * nilai opacity-nya pada frame pertama.
+ */
+.home-exp #s0 {
+  opacity: 1;
+  visibility: visible;
 }
 .home-exp .scene a,
 .home-exp .scene button,
