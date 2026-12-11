@@ -1218,13 +1218,13 @@ export function HomeExperience() {
               </p>
               <div className="stats">
                 <div className="stat">
-                  Layanan aktif<b>{totalServices}</b>
+                  <b>{totalServices}</b>Layanan aktif
                 </div>
                 <div className="stat">
-                  Kategori<b>{categories.length}</b>
+                  <b>{categories.length}</b>Kategori
                 </div>
                 <div className="stat">
-                  Pembayaran<b>QRIS</b>
+                  <b>QRIS</b>Pembayaran
                 </div>
               </div>
               <div className="row">
