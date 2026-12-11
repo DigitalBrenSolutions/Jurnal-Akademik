@@ -15,16 +15,22 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="border-b border-border bg-surface">
-      <Container className="flex flex-col gap-5 py-10 sm:py-12">
+    <section className="hero-mesh border-b border-border">
+      <Container className="flex flex-col gap-4 py-10 sm:py-14">
         {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
         <div className="flex flex-col gap-3">
-          {eyebrow ? <span className="label-micro text-muted">{eyebrow}</span> : null}
-          <h1 className="text-3xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+          {eyebrow ? (
+            <span className="inline-flex w-fit items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800">
+              {eyebrow}
+            </span>
+          ) : null}
+          <h1 className="text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
             {title}
           </h1>
           {description ? (
-            <p className="max-w-3xl text-sm text-muted sm:text-base">{description}</p>
+            <p className="max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base">
+              {description}
+            </p>
           ) : null}
         </div>
         {children}

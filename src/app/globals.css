@@ -1,37 +1,48 @@
 @import "tailwindcss";
 
 /*
- * Design tokens — sesuai PRD bagian 12.2 (Rekomendasi warna) dan 12.3 (Tipografi).
- * Warna merupakan rekomendasi awal dan dapat disesuaikan setelah logo final dipilih.
+ * Design tokens — Redesain Konsep Modern Editorial & Institusional Akademik
+ * Palet Emerald & Slate yang bersih, terpercaya, dengan tipografi Plus Jakarta Sans
+ * dan aksen Playfair Display (italic editorial).
  */
 @theme {
-  --color-primary: #183b63;
-  --color-primary-soft: #e8eef5;
+  --color-primary: #065f46;
+  --color-primary-soft: #ecfdf5;
   --color-primary-foreground: #ffffff;
 
-  --color-secondary: #3478c8;
-  --color-secondary-soft: #e7f0fa;
+  --color-secondary: #059669;
+  --color-secondary-soft: #d1fae5;
   --color-secondary-foreground: #ffffff;
+
+  --color-accent: #d97706;
+  --color-accent-soft: #fef3c7;
 
   --color-background: #f8fafc;
   --color-surface: #ffffff;
-  --color-foreground: #172033;
-  --color-muted: #64748b;
+  --color-foreground: #0f172a;
+  --color-muted: #475569;
   --color-muted-soft: #f1f5f9;
 
-  --color-success: #16a36a;
-  --color-warning: #e9a23b;
-  --color-danger: #dc4545;
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
   --color-border: #e2e8f0;
 
   --font-sans:
-    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif:
+    var(--font-playfair), Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono:
+    var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
 
   --radius-card: 1rem;
 
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04),
-    0 8px 24px -12px rgba(15, 23, 42, 0.18);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04),
+    0 10px 28px -14px rgba(15, 23, 42, 0.12);
+  --shadow-elevated: 0 12px 36px -12px rgba(6, 95, 70, 0.16),
+    0 4px 12px -4px rgba(15, 23, 42, 0.06);
 }
 
 @layer base {
@@ -57,720 +68,44 @@
   }
 }
 
-/* Label mikro huruf besar berspasi, khas gaya editorial. */
+/* Label mikro berspasi untuk eyebrow section & tag kategori. */
 @utility label-micro {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-/* Aksen tunggal berupa gradasi magenta–ungu–biru. */
-@utility accent-gradient {
-  background-image: linear-gradient(
-    112deg,
-    #ff5a8a 0%,
-    #d02a9b 32%,
-    #8b3ce6 64%,
-    #3f6ef0 100%
-  );
+/* Tipografi aksen editorial serif italic untuk penekanan kata kunci pada judul. */
+@utility font-editorial {
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+
+/* Latar gradasi halus emerald–slate untuk hero & highlight banner. */
+@utility hero-mesh {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(at 88% 12%, rgba(16, 185, 129, 0.11) 0px, transparent 52%),
+    radial-gradient(at 12% 24%, rgba(6, 95, 70, 0.07) 0px, transparent 48%),
+    radial-gradient(at 72% 88%, rgba(217, 119, 6, 0.06) 0px, transparent 44%);
+}
+
+/* Pola grid halus untuk latar section. */
+@utility bg-grid-subtle {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
 /* ============================================================
    TEMA WEBSITE PUBLIK
-   Gaya editorial monokrom: latar netral terang, tipografi huruf
-   besar, garis tipis (hairline), tombol pill, dan satu aksen
-   gradasi. Seluruh aturan dibatasi pada `.site-public` sehingga
-   portal pelanggan (/dashboard) dan portal admin (/admin) tidak
-   terpengaruh.
+   Konsep modern editorial-institusional: latar slate-50 bersih,
+   tipografi Plus Jakarta Sans + Playfair Display, aksen emerald
+   dan amber yang berwibawa.
    ============================================================ */
 .site-public {
-  --color-primary: #141414;
-  --color-primary-soft: #ececec;
-  --color-primary-foreground: #ffffff;
-
-  --color-secondary: #c0269b;
-  --color-secondary-soft: #fbe9f6;
-  --color-secondary-foreground: #ffffff;
-
-  --color-background: #f4f4f4;
-  --color-surface: #ffffff;
-  --color-foreground: #0e0e0e;
-  --color-muted: #6d6d6d;
-  --color-muted-soft: #f2f2f2;
-
-  --color-border: #dedede;
-  --shadow-card: 0 1px 2px rgba(14, 14, 14, 0.04);
-
   background-color: var(--color-background);
   color: var(--color-foreground);
-}
-
-/*
- * Aturan berikut ditempatkan di luar @layer agar dapat menimpa utilitas
- * Tailwind (mis. `rounded-lg`, `text-sm`) — namun hanya di dalam
- * `.site-public`, sehingga halaman lain tidak terpengaruh.
- */
-
-/* Tombol: bentuk pill dengan label huruf besar berspasi. */
-.site-public .ui-button {
-  border-radius: 9999px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-/* Lencana: label mikro huruf besar. */
-.site-public .ui-badge {
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-/* Judul halaman dan judul bagian memakai huruf besar, khas editorial. */
-.site-public h1,
-.site-public h2 {
-  text-transform: uppercase;
-  letter-spacing: -0.005em;
-}
-
-/* ============================================================
-   HOME EXPERIENCE — scroll-pinned story dengan latar 3D
-   ============================================================ */
-.home-exp {
-  --ink: #16161a;
-  --mute: #55555c;
-  --line: rgba(22, 22, 26, 0.28);
-  --accent: #9b4f9f;
-  --paper: #ececee;
-  position: relative;
-  color: var(--ink);
-  background: var(--paper);
-  font-family: Inter, system-ui, sans-serif;
-}
-
-/* fixed 3D backdrop */
-.home-exp .bg {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background: linear-gradient(180deg, #dcdcde 0%, #c9c9cc 55%, #aeaeb3 100%);
-  transition: opacity 0.4s;
-}
-.home-exp .bg canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.home-exp .bg .shafts {
-  position: absolute;
-  inset: -20%;
-  pointer-events: none;
-  mix-blend-mode: soft-light;
-  filter: blur(18px);
-  opacity: 0.9;
-  background: repeating-linear-gradient(
-    112deg,
-    rgba(255, 252, 238, 0) 0 7%,
-    rgba(255, 252, 238, 0.55) 11% 17%,
-    rgba(255, 252, 238, 0) 21% 30%
-  );
-}
-.home-exp.past .bg {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.home-exp .counter {
-  position: fixed;
-  top: 78px;
-  left: clamp(16px, 3vw, 44px);
-  z-index: 20;
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
-  font-weight: 600;
-  transition: opacity 0.3s;
-  pointer-events: none;
-}
-.home-exp.past .counter {
-  opacity: 0;
-}
-
-.home-exp .progress {
-  position: fixed;
-  right: clamp(10px, 1.4vw, 22px);
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transition: opacity 0.3s;
-}
-.home-exp .progress button {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(22, 22, 26, 0.28);
-  transition: all 0.25s;
-  padding: 0;
-}
-.home-exp .progress button.on {
-  background: var(--accent);
-  transform: scale(1.5);
-}
-.home-exp.past .progress {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* pinned story */
-.home-exp #stage {
-  position: relative;
-  height: 1500vh;
-  z-index: 5;
-  pointer-events: none;
-}
-.home-exp .pin {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow: hidden;
-  pointer-events: none;
-}
-.home-exp .scene {
-  position: absolute;
-  inset: 0;
-  padding: 100px clamp(16px, 3vw, 44px) 80px;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-/*
- * Hero (scene 1) ditampilkan langsung agar teks utama dapat dicat sebelum
- * JavaScript selesai dimuat (memperbaiki LCP). Skrip 3D akan mengambil alih
- * nilai opacity-nya pada frame pertama.
- */
-.home-exp #s0 {
-  opacity: 1;
-  visibility: visible;
-}
-.home-exp .scene a,
-.home-exp .scene button,
-.home-exp .scene .pa {
-  pointer-events: auto;
-}
-.home-exp h1,
-.home-exp h2 {
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
-  line-height: 1.06;
-}
-.home-exp h1 {
-  font-size: clamp(22px, 2.75vw, 42px);
-  max-width: 15.5em;
-}
-.home-exp h2 {
-  font-size: clamp(22px, 2.6vw, 40px);
-  max-width: 13em;
-}
-.home-exp .lead {
-  font-size: clamp(12px, 1vw, 14px);
-  line-height: 1.6;
-  color: #2b2b31;
-  max-width: 30em;
-}
-.home-exp .tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-weight: 700;
-}
-.home-exp .tag i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  display: block;
-  box-shadow: 0 0 0 3px rgba(155, 79, 159, 0.2);
-}
-.home-exp .pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 38px;
-  padding: 0 26px;
-  border-radius: 99px;
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  background: var(--accent);
-  color: #fff;
-  border: 0;
-  transition: transform 0.2s;
-  box-shadow: 0 8px 22px -8px rgba(155, 79, 159, 0.8);
-  text-align: center;
-  cursor: pointer;
-}
-.home-exp .pill:hover {
-  transform: translateY(-2px);
-}
-.home-exp .pill.ghost {
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--ink);
-  box-shadow: none;
-}
-.home-exp .row {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.home-exp #s0 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: clamp(24px, 4vw, 72px);
-}
-.home-exp #s0 .l {
-  position: relative;
-  flex: 1 1 auto;
-  max-width: none;
-  min-width: 0;
-}
-/* Tipografi hero mengikuti gaya referensi; isi teks tidak diubah. */
-.home-exp #s0 .tag {
-  padding: 7px 15px;
-  border-radius: 999px;
-  background: rgba(22, 22, 26, 0.05);
-  border: 1px solid rgba(22, 22, 26, 0.08);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  text-transform: none;
-}
-.home-exp #s0 .l h1 {
-  margin: 22px 0 0;
-  max-width: 17.5em;
-  font-weight: 700;
-  text-transform: none;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-.home-exp #s0 .l .lead {
-  margin: 18px 0 26px;
-  max-width: 34em;
-  font-size: clamp(13px, 1.05vw, 15px);
-  line-height: 1.65;
-  color: #3a3a42;
-}
-.home-exp #s0 .stats {
-  display: flex;
-  gap: clamp(24px, 4vw, 60px);
-  margin-bottom: 30px;
-}
-.home-exp #s0 .stat {
-  font-size: 10.5px;
-  letter-spacing: 0.01em;
-  text-transform: none;
-  font-weight: 500;
-  color: var(--mute);
-}
-.home-exp #s0 .stat b {
-  margin: 0 0 3px;
-  font-size: clamp(26px, 2.6vw, 38px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-.home-exp #s0 .pill {
-  height: 44px;
-  padding: 0 24px;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  text-transform: none;
-}
-.home-exp #s0 .r {
-  position: relative;
-  flex: 0 0 auto;
-  width: min(28em, 36vw);
-  height: min(27em, 54vh);
-}
-
-/* Kartu melayang pada hero (menggantikan latar 3D). */
-.home-exp .hcard {
-  position: absolute;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 18px 20px;
-  box-shadow: 0 26px 52px -30px rgba(12, 35, 64, 0.5);
-}
-.home-exp .hcard-label {
-  display: block;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--mute);
-}
-.home-exp .hcard-big {
-  display: block;
-  margin-top: 6px;
-  font-size: clamp(24px, 2.2vw, 34px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-.home-exp .hcard-big i {
-  color: var(--accent);
-  font-style: normal;
-}
-.home-exp .hcard-sub {
-  display: block;
-  margin-top: 4px;
-  font-size: 10.5px;
-  color: var(--mute);
-}
-.home-exp .hcard-stat {
-  top: 4%;
-  right: 2%;
-  width: 64%;
-  transform: rotate(2deg);
-}
-.home-exp .hcard-main {
-  top: 27%;
-  left: 0;
-  width: 94%;
-  z-index: 2;
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
-  box-shadow: 0 30px 60px -28px rgba(22, 22, 26, 0.55);
-}
-.home-exp .hcard-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-.home-exp .hcard-titles {
-  display: block;
-}
-.home-exp .hcard-titles b {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-}
-.home-exp .hcard-titles span {
-  display: block;
-  margin-top: 2px;
-  font-size: 9.5px;
-  opacity: 0.72;
-}
-.home-exp .hcard-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex: none;
-}
-.home-exp .hcard-chip {
-  margin-left: auto;
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.18);
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-.home-exp .hcard-list {
-  list-style: none;
-  display: grid;
-  gap: 10px;
-}
-.home-exp .hcard-list li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 11px;
-  letter-spacing: 0.02em;
-}
-.home-exp .hcard-list i {
-  position: relative;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  flex: none;
-  background: rgba(155, 79, 159, 0.2);
-}
-.home-exp .hcard-list i::after {
-  content: "";
-  position: absolute;
-  left: 4.5px;
-  top: 3px;
-  width: 6px;
-  height: 3px;
-  border-left: 2px solid var(--accent);
-  border-bottom: 2px solid var(--accent);
-  transform: rotate(-45deg);
-}
-.home-exp .hcard-mini {
-  bottom: 1%;
-  right: 0;
-  width: 60%;
-  z-index: 3;
-  transform: rotate(-3deg);
-}
-.home-exp .hcard-mini .hcard-big {
-  font-size: clamp(15px, 1.3vw, 19px);
-}
-.home-exp .stat {
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-weight: 600;
-  color: var(--mute);
-}
-.home-exp .stat b {
-  display: block;
-  font-size: clamp(22px, 2.4vw, 34px);
-  font-weight: 500;
-  color: var(--ink);
-  letter-spacing: -0.02em;
-  margin-top: 4px;
-}
-
-.home-exp .side {
-  position: absolute;
-  left: clamp(16px, 3vw, 44px);
-  top: 50%;
-  transform: translateY(-50%);
-  width: min(24em, 86vw);
-}
-.home-exp .side h2 {
-  margin: 18px 0 18px;
-}
-.home-exp .side .lead {
-  margin-bottom: 24px;
-}
-.home-exp .cats {
-  list-style: none;
-  margin: 0 0 24px;
-  border-top: 1px solid var(--line);
-}
-.home-exp .cats li {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  font-weight: 600;
-  transition: opacity 0.3s, color 0.3s;
-}
-.home-exp .cats li span {
-  color: var(--mute);
-  font-weight: 500;
-}
-.home-exp .cats.live li {
-  opacity: 0.38;
-}
-.home-exp .cats.live li.act {
-  opacity: 1;
-  color: var(--accent);
-}
-.home-exp .cats.live li.act span {
-  color: var(--accent);
-}
-.home-exp .feat {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 22px;
-}
-.home-exp .feat div {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 10.5px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  font-weight: 700;
-}
-.home-exp .feat div::before {
-  content: "";
-  width: 14px;
-  height: 1px;
-  background: var(--ink);
-}
-
-.home-exp .faqs {
-  list-style: none;
-  border-top: 1px solid var(--line);
-  margin-bottom: 22px;
-  max-height: 52vh;
-  overflow: auto;
-}
-.home-exp .faqs li {
-  border-bottom: 1px solid var(--line);
-}
-.home-exp .faqs button {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  width: 100%;
-  padding: 11px 0;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.35;
-  opacity: 0.55;
-  transition: opacity 0.25s, color 0.25s;
-  cursor: pointer;
-}
-.home-exp .faqs button::after {
-  content: "+";
-  font-size: 16px;
-  line-height: 1;
-  transition: transform 0.25s;
-}
-.home-exp .faqs li.act button {
-  opacity: 1;
-  color: var(--accent);
-}
-.home-exp .faqs li.act button::after {
-  transform: rotate(45deg);
-}
-.home-exp .faqs .ans {
-  display: none;
-  padding: 0 0 14px;
-  font-size: 12px;
-  line-height: 1.65;
-  color: #33333a;
-}
-.home-exp .faqs li.act .ans {
-  display: block;
-}
-
-.home-exp .final {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 84px;
-  text-align: center;
-  padding: 0 16px;
-}
-.home-exp .final h2 {
-  margin: 16px auto 14px;
-  max-width: 14em;
-  font-size: clamp(24px, 3.4vw, 50px);
-}
-.home-exp .final .lead {
-  margin: 0 auto 24px;
-}
-.home-exp .final .row {
-  justify-content: center;
-}
-.home-exp .final .chips {
-  margin-top: 22px;
-  gap: 26px;
-}
-
-.home-exp .scroll-hint {
-  position: fixed;
-  left: clamp(16px, 3vw, 44px);
-  bottom: 28px;
-  z-index: 20;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-weight: 600;
-  transition: opacity 0.3s;
-}
-.home-exp .scroll-hint svg {
-  width: 12px;
-  height: 12px;
-  animation: bob 1.6s ease-in-out infinite;
-}
-@keyframes bob {
-  50% {
-    transform: translateY(4px);
-  }
-}
-.home-exp.past .scroll-hint {
-  opacity: 0;
-  pointer-events: none;
-}
-
-@media (max-width: 1000px) {
-  .home-exp #s0 {
-    display: block;
-  }
-  .home-exp #s0 .l {
-    max-width: 100%;
-  }
-  .home-exp #s0 .l .lead {
-    margin: 14px 0 18px;
-  }
-  .home-exp #s0 .r {
-    display: none;
-  }
-  .home-exp .side {
-    top: 112px;
-    transform: none;
-  }
-  .home-exp .side .lead {
-    margin-bottom: 14px;
-  }
-  .home-exp .cats:not(.live),
-  .home-exp .feat {
-    display: none;
-  }
-  .home-exp .cats.live li:not(.act) {
-    display: none;
-  }
-  .home-exp .cats.live {
-    margin-bottom: 14px;
-  }
-  .home-exp .faqs li:not(.act) {
-    display: none;
-  }
-  .home-exp .progress {
-    display: none;
-  }
-  .home-exp .final {
-    bottom: 70px;
-  }
-  .home-exp .final .lead {
-    font-size: 12px;
-  }
-  .home-exp .final .chips {
-    display: none;
-  }
-}
-@media (max-width: 560px) {
-  .home-exp .stats .stat:nth-child(3) {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-exp .scroll-hint svg {
-    animation: none;
-  }
 }

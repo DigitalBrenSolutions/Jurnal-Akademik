@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { Container } from "@/components/ui/container";
-import { mainNav } from "@/lib/site";
+import { mainNav, siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
@@ -15,7 +15,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -27,68 +27,84 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "nav fixed inset-x-0 top-0 z-40 border-b border-[#16161a] transition-colors",
+        "sticky top-0 z-40 border-b transition-all duration-200",
         scrolled
-          ? "bg-[rgba(236,236,238,.94)] backdrop-blur"
-          : "bg-transparent",
+          ? "border-slate-200/90 bg-white/92 shadow-sm backdrop-blur-md"
+          : "border-slate-200/60 bg-white/80 backdrop-blur-md",
       )}
     >
-      <Container className="nav-in grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-4">
-        <Link href="/" className="logo hidden lg:flex items-center gap-3 justify-self-start" aria-label="Pustakin">
+      <Container className="flex h-16 items-center justify-between gap-4 sm:h-[72px]">
+        <Link
+          href="/"
+          className="flex items-center gap-3 transition-opacity hover:opacity-90"
+          aria-label={siteConfig.name}
+        >
           <Image
             src="/pustakin.png"
             alt=""
-            width={36}
-            height={36}
+            width={38}
+            height={38}
             priority
-            className="h-9 w-9 shrink-0 rounded-full object-contain"
+            className="h-9 w-9 shrink-0 rounded-xl border border-slate-200/80 bg-white object-contain p-0.5 shadow-xs"
           />
-          <small className="hidden max-w-[120px] text-[8.5px] font-medium uppercase leading-[1.35] tracking-[.04em] sm:block">
-            Pustakin
-            <br />
-            Layanan Akademik
-          </small>
+          <div className="flex flex-col">
+            <span className="text-base font-bold tracking-tight text-slate-900 leading-none">
+              {siteConfig.name}
+            </span>
+            <span className="mt-0.5 text-[11px] font-medium text-emerald-700 leading-none">
+              Layanan Akademik
+            </span>
+          </div>
         </Link>
 
         <nav
           aria-label="Navigasi utama"
-          className="hidden items-center justify-center gap-[clamp(12px,2vw,34px)] whitespace-nowrap lg:flex"
+          className="hidden items-center gap-1 lg:flex"
         >
-          {mainNav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              data-go={item.href}
-              className={cn(
-                "text-[10.5px] font-medium uppercase tracking-[.06em] transition-opacity",
-                isActive(item.href)
-                  ? "opacity-100"
-                  : "opacity-80 hover:opacity-100",
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {mainNav.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
+                  active
+                    ? "bg-emerald-50 font-semibold text-emerald-800"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="col-start-3 flex items-center justify-self-end gap-5">
+        <div className="hidden items-center gap-2.5 lg:flex">
+          <Link
+            href="/lacak"
+            className="rounded-full px-3.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          >
+            Lacak Pesanan
+          </Link>
           <Link
             href="/login"
-            className="signin hidden text-[10.5px] font-medium uppercase tracking-[.06em] hover:opacity-80 sm:inline"
+            className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
           >
             Masuk
           </Link>
           <Link
             href="/pesan"
-            className="cta hidden lg:inline-flex items-center justify-center rounded-full bg-[#9b4f9f] px-5 py-2 text-[10.5px] font-bold uppercase tracking-[.06em] text-white shadow-[0_8px_22px_-8px_rgba(155,79,159,.8)] transition-transform hover:-translate-y-0.5"
+            className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-900/15 transition-all hover:bg-emerald-800 hover:-translate-y-0.5"
           >
-            Pesan sekarang
+            Pesan Sekarang
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
         <button
           type="button"
-          className="col-start-1 justify-self-start flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(22,22,26,.28)] lg:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? "Tutup menu" : "Buka menu"}
@@ -99,38 +115,51 @@ export function Navbar() {
       </Container>
 
       {open ? (
-        <div id="mobile-nav" className="border-t border-[rgba(22,22,26,.28)] bg-[#ececee] lg:hidden">
-          <Container className="flex flex-col py-2">
-            {mainNav.map((item) => (
+        <div
+          id="mobile-nav"
+          className="border-t border-slate-200 bg-white lg:hidden"
+        >
+          <Container className="flex flex-col py-3">
+            {mainNav.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "rounded-xl px-3 py-3 text-sm font-medium transition-colors",
+                    active
+                      ? "bg-emerald-50 font-semibold text-emerald-800"
+                      : "text-slate-700 hover:bg-slate-50",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+            <Link
+              href="/lacak"
+              onClick={() => setOpen(false)}
+              className="rounded-xl px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Lacak Pesanan
+            </Link>
+            <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-3 pb-2">
               <Link
-                key={item.href}
-                href={item.href}
+                href="/login"
                 onClick={() => setOpen(false)}
-                className={cn(
-                  "border-b border-[rgba(22,22,26,.28)] py-4 text-[10.5px] font-medium uppercase tracking-[.06em] transition-opacity",
-                  isActive(item.href) ? "opacity-100" : "opacity-80",
-                )}
+                className="rounded-full border border-slate-200 bg-white py-2.5 text-center text-sm font-semibold text-slate-700"
               >
-                {item.label}
+                Masuk
               </Link>
-            ))}
-            <div className="mt-4 flex flex-col gap-2 pb-2">
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  href="/login"
-                  onClick={() => setOpen(false)}
-                  className="rounded-full border border-[rgba(22,22,26,.28)] py-3 text-center text-[10.5px] font-bold uppercase tracking-[.06em]"
-                >
-                  Masuk
-                </Link>
-                <Link
-                  href="/pesan"
-                  onClick={() => setOpen(false)}
-                  className="rounded-full bg-[#9b4f9f] py-3 text-center text-[10.5px] font-bold uppercase tracking-[.06em] text-white"
-                >
-                  Pesan sekarang
-                </Link>
-              </div>
+              <Link
+                href="/pesan"
+                onClick={() => setOpen(false)}
+                className="rounded-full bg-emerald-700 py-2.5 text-center text-sm font-semibold text-white"
+              >
+                Pesan Sekarang
+              </Link>
             </div>
           </Container>
         </div>

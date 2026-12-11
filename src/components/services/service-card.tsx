@@ -17,9 +17,9 @@ export function ServiceCard({
   const isQuotation = service.pricingType === "custom_quote";
 
   return (
-    <article className="group flex h-full flex-col rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-foreground/40">
+    <article className="group flex h-full flex-col rounded-2xl border border-border bg-surface p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-[var(--shadow-card)]">
       <div className="flex items-start justify-between gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-border text-foreground">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
           <ServiceIcon slug={service.slug} className="h-5 w-5" />
         </span>
         <div className="flex flex-wrap items-center justify-end gap-1.5">
