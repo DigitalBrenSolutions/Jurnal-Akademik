@@ -34,7 +34,7 @@ export function Navbar() {
       )}
     >
       <Container className="nav-in grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-4">
-        <Link href="/" className="logo flex items-center gap-3 justify-self-start" aria-label="Pustakin">
+        <Link href="/" className="logo hidden lg:flex items-center gap-3 justify-self-start" aria-label="Pustakin">
           <Image
             src="/pustakin.png"
             alt=""
@@ -71,7 +71,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="flex items-center justify-end gap-5">
+        <div className="col-start-3 flex items-center justify-self-end gap-5">
           <Link
             href="/login"
             className="signin hidden text-[10.5px] font-medium uppercase tracking-[.06em] hover:opacity-80 sm:inline"
@@ -80,7 +80,7 @@ export function Navbar() {
           </Link>
           <Link
             href="/pesan"
-            className="cta inline-flex items-center justify-center rounded-full bg-[#9b4f9f] px-5 py-2 text-[10.5px] font-bold uppercase tracking-[.06em] text-white shadow-[0_8px_22px_-8px_rgba(155,79,159,.8)] transition-transform hover:-translate-y-0.5"
+            className="cta hidden lg:inline-flex items-center justify-center rounded-full bg-[#9b4f9f] px-5 py-2 text-[10.5px] font-bold uppercase tracking-[.06em] text-white shadow-[0_8px_22px_-8px_rgba(155,79,159,.8)] transition-transform hover:-translate-y-0.5"
           >
             Pesan sekarang
           </Link>
@@ -88,7 +88,7 @@ export function Navbar() {
 
         <button
           type="button"
-          className="col-start-3 justify-self-end flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(22,22,26,.28)] lg:hidden"
+          className="col-start-1 justify-self-start flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(22,22,26,.28)] lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? "Tutup menu" : "Buka menu"}
