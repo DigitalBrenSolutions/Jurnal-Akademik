@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
-import { orderSteps } from "@/lib/data/content";
+import { orderFlow } from "@/lib/data/content";
 
 export const metadata: Metadata = {
   title: "Cara Pemesanan",
@@ -17,8 +17,7 @@ const highlights = [
   {
     icon: UserPlus,
     title: "Pesan tanpa akun",
-    description:
-      "Isi data pemesan saja. Akun pelanggan opsional dan hanya untuk menyimpan riwayat.",
+    description: "Cukup isi data pemesan, tanpa perlu membuat akun.",
   },
   {
     icon: ListChecks,
@@ -73,18 +72,18 @@ export default function CaraPemesananPage() {
             </p>
           </div>
           <ol className="flex flex-col gap-4">
-            {orderSteps.map((step, index) => (
+            {orderFlow.map((step, index) => (
               <li
                 key={step.title}
-                className="flex gap-4 rounded-2xl border border-border bg-surface p-5"
+                className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-5"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-                  {index + 1}
-                </span>
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="text-base font-semibold text-foreground">{step.title}</h3>
-                  <p className="text-sm text-muted">{step.description}</p>
+                  <span className="inline-flex items-center rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
+                    Tahap {String(index + 1).padStart(2, "0")}
+                  </span>
                 </div>
+                <p className="text-sm text-muted">{step.description}</p>
               </li>
             ))}
           </ol>

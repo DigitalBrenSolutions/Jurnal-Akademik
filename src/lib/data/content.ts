@@ -4,43 +4,7 @@ export interface ContentSection {
   bullets?: string[];
 }
 
-/** Langkah pemesanan (ringkasan alur pada PRD 5.3 dan 11.1). */
-export const orderSteps = [
-  {
-    title: "Pilih layanan",
-    description: "Tentukan layanan yang sesuai dengan kebutuhan dokumen Anda.",
-  },
-  {
-    title: "Pilih paket",
-    description: "Sesuaikan paket dengan estimasi waktu dan kebutuhan Anda.",
-  },
-  {
-    title: "Isi informasi pesanan",
-    description: "Lengkapi keterangan dokumen dan kebutuhan khusus.",
-  },
-  {
-    title: "Unggah dokumen",
-    description: "Unggah dokumen pada penyimpanan privat yang aman.",
-  },
-  {
-    title: "Tentukan deadline & catatan",
-    description: "Cantumkan tenggat dan catatan yang perlu diperhatikan.",
-  },
-  {
-    title: "Tinjau harga",
-    description: "Harga final dihitung ulang oleh server sebelum pesanan dibuat.",
-  },
-  {
-    title: "Setujui ketentuan",
-    description: "Setujui syarat dan ketentuan layanan yang berlaku.",
-  },
-  {
-    title: "Lakukan pembayaran",
-    description: "Bayar melalui QRIS otomatis atau transfer bank.",
-  },
-] as const;
-
-/** Alur pemesanan ringkas 5 tahap untuk ringkasan homepage & pratinjau pelacakan. */
+/** Alur pemesanan 5 tahap untuk halaman cara pemesanan & ringkasan homepage. */
 export const orderFlow = [
   {
     title: "Pilih layanan",
