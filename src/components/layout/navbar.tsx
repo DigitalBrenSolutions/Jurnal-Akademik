@@ -83,15 +83,9 @@ export function Navbar() {
         <div className="hidden shrink-0 items-center gap-2.5 xl:flex">
           <Link
             href="/lacak"
-            className="whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
-          >
-            Lacak Pesanan
-          </Link>
-          <Link
-            href="/login"
             className="whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
           >
-            Masuk
+            Lacak Pesanan
           </Link>
           <Link
             href="/pesan"
@@ -138,20 +132,13 @@ export function Navbar() {
                 </Link>
               );
             })}
-            <Link
-              href="/lacak"
-              onClick={() => setOpen(false)}
-              className="rounded-xl px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Lacak Pesanan
-            </Link>
             <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-3 pb-2">
               <Link
-                href="/login"
+                href="/lacak"
                 onClick={() => setOpen(false)}
                 className="rounded-full border border-slate-200 bg-white py-2.5 text-center text-sm font-semibold text-slate-700"
               >
-                Masuk
+                Lacak Pesanan
               </Link>
               <Link
                 href="/pesan"
