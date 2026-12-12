@@ -23,7 +23,7 @@ const steps = [
   "Pilih layanan",
   "Pilih paket",
   "Unggah dokumen",
-  "Ketentuan & konfirmasi",
+  "Data pemesan & konfirmasi",
 ] as const;
 
 const QUANTITY_BASED = ["per_page", "per_word"];
@@ -35,15 +35,9 @@ interface UploadedFile {
 
 export function OrderWizard({
   services,
-  variant = "account",
   initialServiceSlug = "",
 }: {
   services: Service[];
-  /**
-   * `guest` = alur tamu tanpa akun. Satu-satunya perbedaan perilaku adalah
-   * pengumpulan data pemesan pada langkah terakhir beserta pesan hasilnya.
-   */
-  variant?: "account" | "guest";
   initialServiceSlug?: string;
 }) {
   const [step, setStep] = useState(0);
@@ -64,17 +58,11 @@ export function OrderWizard({
   const activePackages = service?.packages.filter((item) => item.isActive) ?? [];
   const hasPackages = activePackages.length > 0;
 
-  /** Pada alur tamu langkah terakhir sekaligus memuat data pemesan. */
-  const stepLabels =
-    variant === "guest"
-      ? [...steps.slice(0, -1), "Data pemesan & konfirmasi"]
-      : steps;
-
+  /** Validasi data pemesan pada langkah terakhir. */
   const guestContactValid =
-    variant === "account" ||
-    (guestName.trim().length > 1 &&
-      /\S+@\S+\.\S+/.test(guestEmail.trim()) &&
-      guestPhone.trim().replace(/\D/g, "").length >= 8);
+    guestName.trim().length > 1 &&
+    /\S+@\S+\.\S+/.test(guestEmail.trim()) &&
+    guestPhone.trim().replace(/\D/g, "").length >= 8;
 
   const canProceed = (() => {
     switch (step) {
@@ -129,7 +117,7 @@ export function OrderWizard({
   return (
     <div className="flex flex-col gap-6">
       <ol className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Tahapan pemesanan">
-        {stepLabels.map((label, index) => {
+        {steps.map((label, index) => {
           const state =
             index < step ? "done" : index === step ? "current" : "upcoming";
           return (
@@ -174,7 +162,7 @@ export function OrderWizard({
         <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
           Langkah {step + 1} dari {steps.length}
         </p>
-        <h2 className="mt-1 text-lg font-semibold text-foreground">{stepLabels[step]}</h2>
+        <h2 className="mt-1 text-lg font-semibold text-foreground">{steps[step]}</h2>
 
         <div className="mt-5">
           {step === 0 ? (
@@ -337,51 +325,49 @@ export function OrderWizard({
 
           {step === 3 ? (
             <div className="flex flex-col gap-4">
-              {variant === "guest" ? (
-                <div className="flex flex-col gap-4">
-                  <Alert variant="info" title="Pesan tanpa perlu membuat akun">
-                    Isi data pemesan untuk menerima tautan aman berisi status dan
-                    hasil pesanan. Tautan dikirim ke email dan WhatsApp Anda, dan
-                    dapat dibuka kembali kapan saja melalui halaman lacak.
-                  </Alert>
-                  <Field label="Nama lengkap" htmlFor="wizard-nama">
+              <div className="flex flex-col gap-4">
+                <Alert variant="info" title="Pesan tanpa perlu membuat akun">
+                  Isi data pemesan untuk menerima tautan aman berisi status dan
+                  hasil pesanan. Tautan dikirim ke email dan WhatsApp Anda, dan
+                  dapat dibuka kembali kapan saja melalui halaman lacak.
+                </Alert>
+                <Field label="Nama lengkap" htmlFor="wizard-nama">
+                  <Input
+                    id="wizard-nama"
+                    value={guestName}
+                    onChange={(event) => setGuestName(event.target.value)}
+                    placeholder="Nama sesuai identitas"
+                    autoComplete="name"
+                  />
+                </Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Email" htmlFor="wizard-email">
                     <Input
-                      id="wizard-nama"
-                      value={guestName}
-                      onChange={(event) => setGuestName(event.target.value)}
-                      placeholder="Nama sesuai identitas"
-                      autoComplete="name"
+                      id="wizard-email"
+                      type="email"
+                      value={guestEmail}
+                      onChange={(event) => setGuestEmail(event.target.value)}
+                      placeholder="nama@email.com"
+                      autoComplete="email"
                     />
                   </Field>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Email" htmlFor="wizard-email">
-                      <Input
-                        id="wizard-email"
-                        type="email"
-                        value={guestEmail}
-                        onChange={(event) => setGuestEmail(event.target.value)}
-                        placeholder="nama@email.com"
-                        autoComplete="email"
-                      />
-                    </Field>
-                    <Field
-                      label="Nomor WhatsApp"
-                      htmlFor="wizard-whatsapp"
-                      hint="Notifikasi perubahan status dikirim ke nomor ini."
-                    >
-                      <Input
-                        id="wizard-whatsapp"
-                        type="tel"
-                        inputMode="tel"
-                        value={guestPhone}
-                        onChange={(event) => setGuestPhone(event.target.value)}
-                        placeholder="08xx xxxx xxxx"
-                        autoComplete="tel"
-                      />
-                    </Field>
-                  </div>
+                  <Field
+                    label="Nomor WhatsApp"
+                    htmlFor="wizard-whatsapp"
+                    hint="Notifikasi perubahan status dikirim ke nomor ini."
+                  >
+                    <Input
+                      id="wizard-whatsapp"
+                      type="tel"
+                      inputMode="tel"
+                      value={guestPhone}
+                      onChange={(event) => setGuestPhone(event.target.value)}
+                      placeholder="08xx xxxx xxxx"
+                      autoComplete="tel"
+                    />
+                  </Field>
                 </div>
-              ) : null}
+              </div>
 
               <dl className="flex flex-col gap-2 rounded-xl border border-border p-4 text-sm">
                 <div className="flex justify-between gap-2">
@@ -433,9 +419,11 @@ export function OrderWizard({
 
               {submitted ? (
                 <Alert variant="warning" title="Pesanan belum dapat dibuat">
-                  {variant === "guest"
-                    ? "Backend pemesanan belum terhubung pada tahap pengembangan ini, sehingga pesanan belum tercatat. Setelah backend tersedia, sistem akan membuat pesanan, menampilkan kode QRIS untuk pembayaran, lalu mengirim tautan aman berisi status dan hasil pesanan ke email dan WhatsApp yang Anda isi."
-                    : "Backend pemesanan belum terhubung pada tahap pengembangan ini, sehingga pesanan belum tercatat. Setelah backend tersedia, langkah berikutnya adalah membuat pesanan lalu melanjutkan ke pembayaran."}
+                  Backend pemesanan belum terhubung pada tahap pengembangan ini,
+                  sehingga pesanan belum tercatat. Setelah backend tersedia,
+                  sistem akan membuat pesanan, menampilkan kode QRIS untuk
+                  pembayaran, lalu mengirim tautan aman berisi status dan hasil
+                  pesanan ke email dan WhatsApp yang Anda isi.
                 </Alert>
               ) : (
                 <button

@@ -147,8 +147,6 @@ export const rolePermissions: Record<StaffRole, Permission[]> = {
     "documents.upload",
     "reports.view",
   ],
-
-  customer: [],
 };
 
 export function hasPermission(role: StaffRole, permission: Permission): boolean {

@@ -18,7 +18,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/syarat-ketentuan", priority: 0.4 },
     { path: "/kebijakan-refund", priority: 0.4 },
     { path: "/login", priority: 0.3 },
-    { path: "/register", priority: 0.3 },
   ];
 
   const staticEntries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({

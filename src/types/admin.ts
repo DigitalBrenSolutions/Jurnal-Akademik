@@ -15,8 +15,7 @@ export type StaffRole =
   | "admin"
   | "customer_service"
   | "finance"
-  | "operator"
-  | "customer";
+  | "operator";
 
 export const staffRoleLabel: Record<StaffRole, string> = {
   super_admin: "Super Admin",
@@ -24,7 +23,6 @@ export const staffRoleLabel: Record<StaffRole, string> = {
   customer_service: "Customer Service",
   finance: "Finance",
   operator: "Operator",
-  customer: "Customer",
 };
 
 /** Role yang dapat mengakses portal admin/staf. */

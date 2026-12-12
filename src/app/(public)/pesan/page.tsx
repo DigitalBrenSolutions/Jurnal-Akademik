@@ -21,7 +21,7 @@ const guestHighlights = [
     icon: UserRoundCheck,
     title: "Tanpa akun",
     description:
-      "Cukup isi data pemesan. Akun pelanggan bersifat opsional dan hanya untuk menyimpan riwayat pesanan.",
+      "Cukup isi data pemesan. Tidak perlu membuat akun untuk memesan layanan.",
   },
   {
     icon: Link2,
@@ -61,7 +61,7 @@ async function GuestOrderSection({
   const services = getActiveServices();
   const initialServiceSlug = services.find((service) => service.slug === layanan)?.slug ?? "";
 
-  return <OrderWizard services={services} variant="guest" initialServiceSlug={initialServiceSlug} />;
+  return <OrderWizard services={services} initialServiceSlug={initialServiceSlug} />;
 }
 
 export default function PesanPage({
