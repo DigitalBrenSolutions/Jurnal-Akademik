@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { FileText, Search, ShieldCheck } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { buttonVariants } from "@/components/ui/button";
 import { TrackingForm } from "@/components/guest/tracking-form";
 
 export const metadata: Metadata = {
@@ -60,14 +58,6 @@ export default function LacakPage() {
                 Nomor pesanan dikirim otomatis ke email dan WhatsApp Anda setelah
                 pesanan dibuat. Hubungi tim kami bila Anda belum menerimanya.
               </Alert>
-              <div className="flex flex-wrap gap-3 border-t border-border pt-5">
-                <Link href="/pesan" className={buttonVariants()}>
-                  Buat pesanan baru
-                </Link>
-                <Link href="/kontak" className={buttonVariants({ variant: "outline" })}>
-                  Hubungi tim
-                </Link>
-              </div>
             </CardContent>
           </Card>
 

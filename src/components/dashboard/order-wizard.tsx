@@ -7,7 +7,6 @@ import {
   ArrowRight,
   CheckCircle2,
   FileText,
-  Paperclip,
   Upload,
   X,
 } from "lucide-react";
@@ -312,14 +311,6 @@ export function OrderWizard({
                   ))}
                 </ul>
               ) : null}
-
-              <Alert variant="info">
-                <span className="flex items-start gap-1.5">
-                  <Paperclip className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  Unggahan dokumen akan tersimpan setelah penyimpanan berkas
-                  (object storage) terhubung ke portal.
-                </span>
-              </Alert>
             </div>
           ) : null}
 
