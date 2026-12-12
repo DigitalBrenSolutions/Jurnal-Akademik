@@ -44,9 +44,9 @@ export function HomeExperience() {
   return (
     <div className="flex flex-col">
       {/* 1. HERO SECTION */}
-      <section className="relative -mt-16 overflow-hidden border-b border-border bg-white pt-16 sm:-mt-[72px] sm:pt-[72px]">
+      <section className="relative -mt-16 flex min-h-svh items-center overflow-hidden border-b border-border bg-white pt-16 sm:-mt-[72px] sm:pt-[72px]">
         <div className="bg-grid-subtle pointer-events-none absolute inset-0 opacity-70" />
-        <Container className="relative py-14 sm:py-20 lg:py-24">
+        <Container className="relative py-10 sm:py-14">
           <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
             {/* Kolom Kiri: Editorial Headline & CTA */}
             <div className="flex flex-col items-start">
