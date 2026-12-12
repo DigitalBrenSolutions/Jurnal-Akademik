@@ -15,7 +15,7 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="hero-mesh border-b border-border">
+    <section className="hero-mesh -mt-16 border-b border-border pt-16 sm:-mt-[72px] sm:pt-[72px]">
       <Container className="flex flex-col gap-4 py-10 sm:py-14">
         {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
         <div className="flex flex-col gap-3">
