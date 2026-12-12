@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
+import { updateService } from "@/app/actions/catalog";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -246,24 +248,43 @@ function ServiceManageForm({ service }: { service: Service }) {
     service.isActive ? "active" : "non-active",
   );
   const [error, setError] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
 
   const handleSubmit = () => {
     const parsed = Number(basePrice);
 
-    if (basePrice.trim().length === 0 || Number.isNaN(parsed) || parsed < 0) {
-      setError("Harga dasar harus berupa angka yang valid dan tidak negatif.");
-      setSubmitted(false);
+    if (basePrice.trim().length === 0 || !Number.isInteger(parsed) || parsed < 0) {
+      setError("Harga dasar harus berupa angka bulat yang valid dan tidak negatif.");
+      setSaved(false);
       return;
     }
     if (duration.trim().length === 0) {
       setError("Estimasi pengerjaan wajib diisi.");
-      setSubmitted(false);
+      setSaved(false);
       return;
     }
 
     setError("");
-    setSubmitted(true);
+    setSaved(false);
+
+    startTransition(async () => {
+      const result = await updateService({
+        id: service.id,
+        basePrice: parsed,
+        estimatedDuration: duration.trim(),
+        isActive: activation === "active",
+      });
+
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+
+      setSaved(true);
+      router.refresh();
+    });
   };
 
   return (
@@ -283,7 +304,7 @@ function ServiceManageForm({ service }: { service: Service }) {
               onChange={(event) => {
                 setBasePrice(event.target.value);
                 setError("");
-                setSubmitted(false);
+                setSaved(false);
               }}
             />
           </div>
@@ -296,7 +317,7 @@ function ServiceManageForm({ service }: { service: Service }) {
               onChange={(event) => {
                 setDuration(event.target.value);
                 setError("");
-                setSubmitted(false);
+                setSaved(false);
               }}
             />
           </div>
@@ -307,7 +328,7 @@ function ServiceManageForm({ service }: { service: Service }) {
               value={activation}
               onChange={(event) => {
                 setActivation(event.target.value);
-                setSubmitted(false);
+                setSaved(false);
               }}
               className="h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
             >
@@ -320,14 +341,14 @@ function ServiceManageForm({ service }: { service: Service }) {
         {error ? <p className="text-xs text-danger">{error}</p> : null}
 
         <div>
-          <Button variant="primary" onClick={handleSubmit}>
-            Simpan perubahan
+          <Button variant="primary" onClick={handleSubmit} disabled={isPending}>
+            {isPending ? "Menyimpan…" : "Simpan perubahan"}
           </Button>
         </div>
 
-        {submitted ? (
-          <Alert variant="info" title="Belum tersimpan">
-            Perubahan katalog belum tersimpan karena backend belum terhubung.
+        {saved ? (
+          <Alert variant="success" title="Tersimpan">
+            Perubahan layanan berhasil disimpan ke katalog.
           </Alert>
         ) : null}
       </div>
