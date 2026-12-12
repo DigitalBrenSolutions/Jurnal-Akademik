@@ -29,8 +29,35 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+## Environment Variables
+
+Salin `.env.example` menjadi `.env.local`, lalu isi nilainya:
+
+```bash
+cp .env.example .env.local
+```
+
+| Variabel | Wajib | Keterangan |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Ya | URL project Supabase. Dipakai di sisi server dan klien. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Ya | Anon key publik Supabase; keamanan data dijaga oleh RLS. |
+| `SUPABASE_DB_URL` | Hanya lokal | Koneksi Postgres untuk `npm run db:apply` / `npm run db:seed`. Jangan diisi di Vercel. |
+
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Halaman publik (`/`, `/layanan`, `/layanan/[slug]`, `sitemap.xml`) membaca katalog dari
+Supabase saat proses build. Karena itu `NEXT_PUBLIC_SUPABASE_URL` dan
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` **wajib** diisi di Vercel — jika tidak, build gagal dengan
+`Error: supabaseUrl is required.`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Langkah:
+
+1. Project -> **Settings -> Environment Variables**.
+2. Tambahkan `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+3. Set **Environments** ke **All Environments** (Production, Preview, Development).
+4. **Redeploy** — perubahan env var hanya berlaku pada deployment baru.
+
+Jangan menambahkan `SUPABASE_DB_URL` ke Vercel; variabel itu hanya untuk skrip lokal.
+
+Referensi: [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying).
+
