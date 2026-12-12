@@ -19,7 +19,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CategoryCard } from "@/components/services/category-card";
 import { ServiceCard } from "@/components/services/service-card";
-import { advantages, orderSteps } from "@/lib/data/content";
+import { advantages, orderFlow } from "@/lib/data/content";
 import { generalFaqs } from "@/lib/data/faqs";
 import {
   countServicesByCategory,
@@ -45,7 +45,7 @@ export function HomeExperience() {
     return getActiveServices().slice(0, 3);
   })();
 
-  const mainSteps = orderSteps.slice(0, 4);
+  const mainSteps = orderFlow;
 
   return (
     <div className="flex flex-col">
@@ -129,64 +129,47 @@ export function HomeExperience() {
                 </div>
 
                 <div className="mt-5 space-y-3.5">
-                  {[
-                    {
-                      step: "Dokumen diterima & divalidasi",
-                      time: "Tahap 01",
-                      done: true,
-                    },
-                    {
-                      step: "Pembayaran terverifikasi server",
-                      time: "Tahap 02",
-                      done: true,
-                    },
-                    {
-                      step: "Proses pemeriksaan berlangsung",
-                      time: "Tahap 03",
-                      active: true,
-                    },
-                    {
-                      step: "Laporan hasil siap diunduh",
-                      time: "Tahap 04",
-                      done: false,
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.step}
-                      className={cn(
-                        "flex items-center justify-between rounded-2xl border px-4 py-3 text-sm",
-                        item.active
-                          ? "border-blue-200 bg-blue-50/70"
-                          : "border-slate-100 bg-slate-50/70",
-                      )}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span
-                          className={cn(
-                            "h-2.5 w-2.5 rounded-full",
-                            item.done
-                              ? "bg-blue-600"
-                              : item.active
-                                ? "bg-amber-500"
-                                : "bg-slate-300",
-                          )}
-                        />
-                        <span
-                          className={cn(
-                            "font-medium",
-                            item.done || item.active
-                              ? "text-slate-900"
-                              : "text-slate-500",
-                          )}
-                        >
-                          {item.step}
+                  {orderFlow.map((item, index) => {
+                    const done = index < 3;
+                    const active = index === 3;
+                    return (
+                      <div
+                        key={item.title}
+                        className={cn(
+                          "flex items-center justify-between rounded-2xl border px-4 py-3 text-sm",
+                          active
+                            ? "border-blue-200 bg-blue-50/70"
+                            : "border-slate-100 bg-slate-50/70",
+                        )}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={cn(
+                              "h-2.5 w-2.5 rounded-full",
+                              done
+                                ? "bg-blue-600"
+                                : active
+                                  ? "bg-amber-500"
+                                  : "bg-slate-300",
+                            )}
+                          />
+                          <span
+                            className={cn(
+                              "font-medium",
+                              done || active
+                                ? "text-slate-900"
+                                : "text-slate-500",
+                            )}
+                          >
+                            {item.title}
+                          </span>
+                        </div>
+                        <span className="font-mono text-xs text-slate-500">
+                          Tahap {String(index + 1).padStart(2, "0")}
                         </span>
                       </div>
-                      <span className="font-mono text-xs text-slate-500">
-                        {item.time}
-                      </span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 <div className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5">
@@ -324,7 +307,7 @@ export function HomeExperience() {
                 eyebrow="Cara Pemesanan"
                 title="Alur pemesanan"
                 accentWord="sederhana & jelas"
-                description="Alur pemesanan dirancang terstruktur mulai dari pemilihan layanan hingga pembayaran tervalidasi, dengan perhitungan harga final di sisi server."
+                description="Alur pemesanan dirancang terstruktur mulai dari pemilihan layanan hingga laporan hasil siap diunduh, dengan perhitungan harga final di sisi server."
               />
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link

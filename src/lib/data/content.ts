@@ -40,6 +40,30 @@ export const orderSteps = [
   },
 ] as const;
 
+/** Alur pemesanan ringkas 5 tahap untuk ringkasan homepage & pratinjau pelacakan. */
+export const orderFlow = [
+  {
+    title: "Pilih layanan",
+    description: "Tentukan layanan yang sesuai dengan kebutuhan dokumen Anda.",
+  },
+  {
+    title: "Pilih paket",
+    description: "Sesuaikan paket dengan estimasi waktu dan kebutuhan Anda.",
+  },
+  {
+    title: "Unggah dokumen",
+    description: "Unggah dokumen pada penyimpanan privat yang aman.",
+  },
+  {
+    title: "Data pemesan & konfirmasi",
+    description: "Isi data pemesan, tinjau harga final, lalu setujui ketentuan.",
+  },
+  {
+    title: "Laporan hasil siap diunduh",
+    description: "Pantau progres dan unduh laporan hasil melalui tautan aman.",
+  },
+] as const;
+
 /** Keunggulan platform untuk homepage. */
 export const advantages = [
   {

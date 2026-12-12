@@ -28,9 +28,9 @@ export function Navbar() {
     <header
       className={cn(
         "sticky top-0 z-40 border-b transition-all duration-200",
-        scrolled
+        scrolled || open
           ? "border-slate-200/90 bg-white/92 shadow-sm backdrop-blur-md"
-          : "border-slate-200/60 bg-white/80 backdrop-blur-md",
+          : "border-transparent bg-transparent",
       )}
     >
       <Container className="flex h-16 items-center justify-between gap-4 sm:h-[72px] xl:max-w-7xl">
