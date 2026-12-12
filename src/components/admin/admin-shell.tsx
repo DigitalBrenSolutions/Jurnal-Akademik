@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import {
   Bell,
   Boxes,
+  ChevronLeft,
+  ChevronRight,
   ClipboardList,
   CreditCard,
   ExternalLink,
@@ -63,7 +65,15 @@ function useIsActive() {
       : pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-function NavLinks({ role, onNavigate }: { role: StaffRole; onNavigate?: () => void }) {
+function NavLinks({
+  role,
+  collapsed = false,
+  onNavigate,
+}: {
+  role: StaffRole;
+  collapsed?: boolean;
+  onNavigate?: () => void;
+}) {
   const isActive = useIsActive();
   const visible = navItems.filter((item) => hasAnyPermission(role, [item.permission]));
 
@@ -77,15 +87,18 @@ function NavLinks({ role, onNavigate }: { role: StaffRole; onNavigate?: () => vo
             href={item.href}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
+            aria-label={collapsed ? item.label : undefined}
+            title={collapsed ? item.label : undefined}
             className={cn(
               "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+              collapsed && "justify-center px-0",
               active
                 ? "bg-primary-soft text-primary"
                 : "text-muted hover:bg-muted-soft hover:text-foreground",
             )}
           >
             <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {item.label}
+            {collapsed ? null : item.label}
           </Link>
         );
       })}
@@ -107,41 +120,68 @@ export function AdminShell({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const initial = staffName.trim().charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-full bg-background lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div
+      className={cn(
+        "min-h-full bg-background lg:grid",
+        collapsed
+          ? "lg:grid-cols-[4.5rem_minmax(0,1fr)]"
+          : "lg:grid-cols-[16rem_minmax(0,1fr)]",
+      )}
+    >
       <aside className="hidden border-r border-border bg-surface lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
-        <div className="flex h-16 items-center border-b border-border px-5">
-          <Logo />
+        <div
+          className={cn(
+            "flex h-16 items-center border-b border-border",
+            collapsed ? "justify-center px-2" : "justify-between gap-2 px-5",
+          )}
+        >
+          {collapsed ? null : <Logo />}
+          <button
+            type="button"
+            onClick={() => setCollapsed((value) => !value)}
+            aria-label={collapsed ? "Buka sidebar" : "Tutup sidebar"}
+            title={collapsed ? "Buka sidebar" : "Tutup sidebar"}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted transition-colors hover:bg-muted-soft hover:text-foreground"
+          >
+            {collapsed ? (
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
         </div>
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
-          <div className="flex flex-col gap-2 rounded-xl bg-muted-soft p-3">
-            <span className="text-[11px] font-medium uppercase tracking-wide text-muted">
-              Masuk sebagai
-            </span>
-            <span className="text-sm font-semibold text-foreground">{staffName}</span>
-            <Badge variant="primary" className="w-fit">
-              {staffRoleLabel[role]}
-            </Badge>
-          </div>
-          <NavLinks role={role} />
+          <NavLinks role={role} collapsed={collapsed} />
         </div>
         <div className="flex flex-col gap-2 border-t border-border p-4">
           <Link
             href="/"
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-muted-soft hover:text-foreground"
+            aria-label="Lihat website"
+            title={collapsed ? "Lihat website" : undefined}
+            className={cn(
+              "flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-muted-soft hover:text-foreground",
+              collapsed && "justify-center px-0",
+            )}
           >
-            <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            Lihat website
+            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {collapsed ? null : "Lihat website"}
           </Link>
           <form action={logoutAction}>
             <button
               type="submit"
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-muted-soft hover:text-foreground"
+              aria-label="Keluar"
+              title={collapsed ? "Keluar" : undefined}
+              className={cn(
+                "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-muted-soft hover:text-foreground",
+                collapsed && "justify-center px-0",
+              )}
             >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              Keluar
+              <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {collapsed ? null : "Keluar"}
             </button>
           </form>
         </div>
@@ -164,11 +204,7 @@ export function AdminShell({
               <Logo />
             </div>
 
-            <p className="hidden text-sm font-medium text-foreground lg:block">
-              Portal Admin &amp; Staf
-            </p>
-
-            <div className="flex items-center gap-3">
+            <div className="ml-auto flex items-center gap-3">
               <Link
                 href="/admin/notifikasi"
                 className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-border text-foreground transition-colors hover:bg-muted-soft"
