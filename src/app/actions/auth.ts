@@ -1,17 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import {
-  authenticateStaff,
-  clearCurrentStaff,
-  setCurrentStaff,
-} from "@/lib/data/admin";
+import { createClient } from "@/lib/supabase/server";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
 
 /**
- * Masuk portal admin pada tahap demo (PRD 14 — autentikasi backend belum
- * dihubungkan). Kredensial diverifikasi terhadap data staf mock, lalu id staf
- * disimpan pada cookie sesi agar dashboard memakai role yang sesuai.
+ * Masuk portal staf memakai Supabase Auth (PRD 14). Setelah kredensial valid,
+ * akun diverifikasi terdaftar sebagai staf aktif sebelum diarahkan ke dasbor.
  */
 export async function loginAction(
   values: LoginValues,
@@ -21,17 +16,34 @@ export async function loginAction(
     return { error: "Data masuk tidak valid." };
   }
 
-  const staff = authenticateStaff(parsed.data.email, parsed.data.password);
-  if (!staff) {
-    return { error: "Email atau kata sandi demo tidak cocok." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: parsed.data.email.trim().toLowerCase(),
+    password: parsed.data.password,
+  });
+
+  if (error || !data.user) {
+    return { error: "Email atau kata sandi tidak cocok." };
   }
 
-  await setCurrentStaff(staff.id);
+  const { data: staff } = await supabase
+    .from("staff")
+    .select("id")
+    .eq("user_id", data.user.id)
+    .eq("is_active", true)
+    .maybeSingle();
+
+  if (!staff) {
+    await supabase.auth.signOut();
+    return { error: "Akun ini tidak memiliki akses ke portal staf." };
+  }
+
   redirect("/admin");
 }
 
-/** Mengakhiri sesi lalu kembali ke halaman masuk. */
+/** Mengakhiri sesi Supabase lalu kembali ke halaman masuk. */
 export async function logoutAction(): Promise<void> {
-  await clearCurrentStaff();
+  const supabase = await createClient();
+  await supabase.auth.signOut();
   redirect("/login");
 }

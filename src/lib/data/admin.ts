@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import type { Order, OrderStatus, Payment } from "@/types/order";
 import type {
   AdminActivityItem,
@@ -8,9 +8,11 @@ import type {
   CustomerNote,
   GatewayCallback,
   StaffMember,
+  StaffRole,
 } from "@/types/admin";
 import { customerOrders } from "@/lib/data/orders";
 import { customerPayments } from "@/lib/data/payments";
+import { createClient } from "@/lib/supabase/server";
 
 /**
  * DATA MOCK — portal admin dan staf.
@@ -46,43 +48,56 @@ export const staffMembers: StaffMember[] = [
   },
 ];
 
+/** Bentuk baris tabel `staff` di Supabase (snake_case). */
+interface StaffRow {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  role: StaffRole;
+  is_active: boolean;
+  created_at: string;
+}
+
 /**
- * Kata sandi demo untuk seluruh akun staf (PRD 14 — autentikasi backend belum
- * dihubungkan). Setelah Supabase aktif, bagian ini digantikan sesi nyata.
+ * Memetakan baris `staff` ke tipe aplikasi. Statistik performa
+ * (activeAssignments, completedAssignments, onTimeRate) dihitung terpisah dari
+ * pesanan pada `getStaffStats()`.
  */
-export const demoPassword = "demo1234";
-
-/** Nama cookie penyimpan id staf yang sedang masuk. */
-const SESSION_COOKIE = "pustakin_staff_id";
-
-/** Staf bawaan bila belum ada sesi masuk. */
-const defaultStaff: StaffMember = staffMembers[0];
-
-/** Memvalidasi kredensial demo lalu mengembalikan staf aktif yang cocok. */
-export function authenticateStaff(email: string, password: string): StaffMember | null {
-  if (password !== demoPassword) return null;
-
-  const member = staffMembers.find(
-    (item) => item.email.toLowerCase() === email.trim().toLowerCase(),
-  );
-
-  return member && member.isActive ? member : null;
+function mapStaffRow(row: StaffRow): StaffMember {
+  return {
+    id: row.id,
+    fullName: row.full_name,
+    email: row.email,
+    phone: row.phone ?? undefined,
+    role: row.role,
+    isActive: row.is_active,
+    createdAt: row.created_at,
+    activeAssignments: 0,
+    completedAssignments: 0,
+    onTimeRate: 1,
+  };
 }
 
-/** Menyimpan sesi staf yang baru masuk ke cookie. */
-export async function setCurrentStaff(staffId: string): Promise<void> {
-  const store = await cookies();
-  store.set(SESSION_COOKIE, staffId, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-  });
-}
+/**
+ * Mengembalikan staf dari sesi Supabase yang sedang aktif, atau null bila belum
+ * masuk atau akunnya bukan staf aktif (PRD 14 — autentikasi backend).
+ */
+export async function getStaffSession(): Promise<StaffMember | null> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
 
-/** Menghapus sesi staf. */
-export async function clearCurrentStaff(): Promise<void> {
-  const store = await cookies();
-  store.delete(SESSION_COOKIE);
+  const { data } = await supabase
+    .from("staff")
+    .select("id, full_name, email, phone, role, is_active, created_at")
+    .eq("user_id", user.id)
+    .eq("is_active", true)
+    .maybeSingle();
+
+  return data ? mapStaffRow(data as StaffRow) : null;
 }
 
 /* --------------------------------- Pesanan ---------------------------------- */
@@ -640,15 +655,13 @@ export const gatewayCallbacks: GatewayCallback[] = [
 /* ---------------------------------- Helper ---------------------------------- */
 
 /**
- * Staf yang sedang masuk berdasarkan cookie sesi (PRD 7 — RBAC).
- * Bila cookie tidak ada atau akunnya nonaktif, dipakai staf bawaan.
+ * Staf yang sedang masuk. Mengalihkan ke halaman masuk bila sesi tidak ada
+ * atau akunnya bukan staf aktif (PRD 7 — RBAC).
  */
 export async function getCurrentStaff(): Promise<StaffMember> {
-  const store = await cookies();
-  const staffId = store.get(SESSION_COOKIE)?.value;
-  const member = staffMembers.find((item) => item.id === staffId);
-
-  return member && member.isActive ? member : defaultStaff;
+  const staff = await getStaffSession();
+  if (!staff) redirect("/login");
+  return staff;
 }
 
 export function getStaffMembers(): StaffMember[] {
