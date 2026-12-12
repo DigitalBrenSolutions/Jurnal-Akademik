@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   title: "Audit Log",
 };
 
-export default function AdminAuditLogPage() {
-  const staff = getCurrentStaff();
+export default async function AdminAuditLogPage() {
+  const staff = await getCurrentStaff();
 
   if (!hasPermission(staff.role, "audit_logs.view")) {
     return <AccessDenied module="Audit Log" />;

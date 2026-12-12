@@ -19,8 +19,8 @@ export const metadata: Metadata = {
   description: "Daftar seluruh dokumen pada semua pesanan platform.",
 };
 
-export default function AdminDocumentsPage() {
-  const staff = getCurrentStaff();
+export default async function AdminDocumentsPage() {
+  const staff = await getCurrentStaff();
 
   if (!hasPermission(staff.role, "documents.view")) {
     return <AccessDenied module="Dokumen" />;

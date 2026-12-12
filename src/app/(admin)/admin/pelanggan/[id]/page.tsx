@@ -56,7 +56,7 @@ async function CustomerDetail({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const staff = getCurrentStaff();
+  const staff = await getCurrentStaff();
 
   if (!hasPermission(staff.role, "customers.view")) {
     return <AccessDenied module="Pelanggan" />;

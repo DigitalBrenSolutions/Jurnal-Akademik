@@ -15,7 +15,7 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Input, Label } from "@/components/ui/input";
-import { mockNow } from "@/lib/data/admin";
+import { mockNow } from "@/lib/data/mock-time";
 import { formatDate, formatRupiah } from "@/lib/format";
 import {
   reportRangeLabel,

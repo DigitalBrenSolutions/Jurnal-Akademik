@@ -22,6 +22,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
+import { logoutAction } from "@/app/actions/auth";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { hasAnyPermission, type Permission } from "@/lib/permissions";
@@ -134,13 +135,15 @@ export function AdminShell({
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
             Lihat website
           </Link>
-          <Link
-            href="/login"
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-muted-soft hover:text-foreground"
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            Keluar
-          </Link>
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-muted-soft hover:text-foreground"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              Keluar
+            </button>
+          </form>
         </div>
       </aside>
 
@@ -206,13 +209,14 @@ export function AdminShell({
                   >
                     Website
                   </Link>
-                  <Link
-                    href="/login"
-                    onClick={() => setOpen(false)}
-                    className={buttonVariants({ variant: "outline", size: "sm" })}
-                  >
-                    Keluar
-                  </Link>
+                  <form action={logoutAction} className="contents">
+                    <button
+                      type="submit"
+                      className={buttonVariants({ variant: "outline", size: "sm" })}
+                    >
+                      Keluar
+                    </button>
+                  </form>
                 </div>
               </div>
             </div>

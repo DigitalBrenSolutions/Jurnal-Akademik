@@ -68,7 +68,7 @@ async function AdminPaymentDetail({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const staff = getCurrentStaff();
+  const staff = await getCurrentStaff();
 
   if (!hasPermission(staff.role, "payments.view")) {
     return <AccessDenied module="Pembayaran" />;

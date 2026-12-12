@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   title: "Pengaturan",
 };
 
-export default function AdminSettingsPage() {
-  const staff = getCurrentStaff();
+export default async function AdminSettingsPage() {
+  const staff = await getCurrentStaff();
 
   if (!hasPermission(staff.role, "settings.view")) {
     return <AccessDenied module="Pengaturan" />;

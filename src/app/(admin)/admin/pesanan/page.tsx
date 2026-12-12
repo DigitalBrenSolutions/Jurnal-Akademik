@@ -38,8 +38,8 @@ const NEEDS_ACTION_STATUSES: OrderStatus[] = [
   "rejected",
 ];
 
-export default function AdminOrdersPage() {
-  const staff = getCurrentStaff();
+export default async function AdminOrdersPage() {
+  const staff = await getCurrentStaff();
 
   if (!hasPermission(staff.role, "orders.view")) {
     return <AccessDenied module="Pesanan" />;

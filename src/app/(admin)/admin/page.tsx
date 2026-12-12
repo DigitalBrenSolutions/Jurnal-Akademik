@@ -54,8 +54,8 @@ function dailySeries(entries: { at: string; value: number }[]): SeriesPoint[] {
   });
 }
 
-export default function AdminDashboardPage() {
-  const staff = getCurrentStaff();
+export default async function AdminDashboardPage() {
+  const staff = await getCurrentStaff();
 
   if (!hasPermission(staff.role, "dashboard.view")) {
     return <AccessDenied module="Ringkasan" />;

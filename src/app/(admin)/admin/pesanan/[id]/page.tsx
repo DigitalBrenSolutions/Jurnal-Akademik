@@ -78,7 +78,7 @@ async function AdminOrderDetail({
 }) {
   const { id } = await params;
 
-  const staff = getCurrentStaff();
+  const staff = await getCurrentStaff();
 
   if (!hasPermission(staff.role, "orders.view")) {
     return <AccessDenied module="Pesanan" />;

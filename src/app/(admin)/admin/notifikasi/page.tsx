@@ -14,8 +14,8 @@ export const metadata: Metadata = {
   title: "Notifikasi",
 };
 
-export default function AdminNotificationsPage() {
-  const staff = getCurrentStaff();
+export default async function AdminNotificationsPage() {
+  const staff = await getCurrentStaff();
 
   if (!hasPermission(staff.role, "dashboard.view")) {
     return <AccessDenied module="Notifikasi" />;

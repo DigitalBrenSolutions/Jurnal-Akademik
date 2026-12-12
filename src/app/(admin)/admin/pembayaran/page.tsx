@@ -18,8 +18,8 @@ export const metadata: Metadata = {
   title: "Pembayaran",
 };
 
-export default function AdminPaymentsPage() {
-  const staff = getCurrentStaff();
+export default async function AdminPaymentsPage() {
+  const staff = await getCurrentStaff();
 
   if (!hasPermission(staff.role, "payments.view")) {
     return <AccessDenied module="Pembayaran" />;

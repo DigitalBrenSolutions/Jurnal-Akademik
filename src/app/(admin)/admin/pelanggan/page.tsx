@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   description: "Daftar akun pelanggan beserta status, aktivitas, dan nilai transaksi.",
 };
 
-export default function AdminCustomersPage() {
-  const staff = getCurrentStaff();
+export default async function AdminCustomersPage() {
+  const staff = await getCurrentStaff();
 
   if (!hasPermission(staff.role, "customers.view")) {
     return <AccessDenied module="Pelanggan" />;

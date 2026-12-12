@@ -8,8 +8,8 @@ export const metadata: Metadata = {
     "Kelola pesanan, pembayaran, layanan, pelanggan, dan staf platform layanan akademik.",
 };
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const staff = getCurrentStaff();
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const staff = await getCurrentStaff();
 
   return (
     <AdminShell

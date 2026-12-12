@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   title: "Laporan",
 };
 
-export default function AdminReportsPage() {
-  const staff = getCurrentStaff();
+export default async function AdminReportsPage() {
+  const staff = await getCurrentStaff();
 
   if (!hasPermission(staff.role, "reports.view")) {
     return <AccessDenied module="Laporan" />;

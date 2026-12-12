@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import type { Order, OrderStatus, Payment } from "@/types/order";
 import type {
   AdminActivityItem,
@@ -25,8 +26,9 @@ import { customerPayments } from "@/lib/data/payments";
  * tidak berubah antar render.
  */
 
-/** Waktu acuan data mock (PRD 15.2 — tampilan memakai zona Asia/Jakarta). */
-export const mockNow = "2026-12-11T08:00:00.000Z";
+import { mockNow } from "@/lib/data/mock-time";
+
+export { mockNow };
 
 /* ------------------------------------ Staf ------------------------------------ */
 
@@ -105,8 +107,53 @@ export const staffMembers: StaffMember[] = [
   },
 ];
 
-/** Staf yang dianggap sedang login pada tahap mock (PRD 7 — RBAC). */
-export const currentStaff: StaffMember = staffMembers[0];
+/**
+ * Kata sandi demo untuk seluruh akun staf (PRD 14 — autentikasi backend belum
+ * dihubungkan). Setelah Supabase aktif, bagian ini digantikan sesi nyata.
+ */
+export const demoPassword = "demo1234";
+
+/** Nama cookie penyimpan id staf yang sedang masuk. */
+const SESSION_COOKIE = "pustakin_staff_id";
+
+/** Staf bawaan bila belum ada sesi masuk. */
+const defaultStaff: StaffMember = staffMembers[0];
+
+/** Daftar akun demo aktif untuk ditampilkan pada halaman masuk. */
+export const demoAccounts = staffMembers
+  .filter((member) => member.isActive)
+  .map((member) => ({
+    name: member.fullName,
+    email: member.email,
+    role: member.role,
+  }));
+
+/** Memvalidasi kredensial demo lalu mengembalikan staf aktif yang cocok. */
+export function authenticateStaff(email: string, password: string): StaffMember | null {
+  if (password !== demoPassword) return null;
+
+  const member = staffMembers.find(
+    (item) => item.email.toLowerCase() === email.trim().toLowerCase(),
+  );
+
+  return member && member.isActive ? member : null;
+}
+
+/** Menyimpan sesi staf yang baru masuk ke cookie. */
+export async function setCurrentStaff(staffId: string): Promise<void> {
+  const store = await cookies();
+  store.set(SESSION_COOKIE, staffId, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+  });
+}
+
+/** Menghapus sesi staf. */
+export async function clearCurrentStaff(): Promise<void> {
+  const store = await cookies();
+  store.delete(SESSION_COOKIE);
+}
 
 /* --------------------------------- Pesanan ---------------------------------- */
 
@@ -791,8 +838,16 @@ export const gatewayCallbacks: GatewayCallback[] = [
 
 /* ---------------------------------- Helper ---------------------------------- */
 
-export function getCurrentStaff(): StaffMember {
-  return currentStaff;
+/**
+ * Staf yang sedang masuk berdasarkan cookie sesi (PRD 7 — RBAC).
+ * Bila cookie tidak ada atau akunnya nonaktif, dipakai staf bawaan.
+ */
+export async function getCurrentStaff(): Promise<StaffMember> {
+  const store = await cookies();
+  const staffId = store.get(SESSION_COOKIE)?.value;
+  const member = staffMembers.find((item) => item.id === staffId);
+
+  return member && member.isActive ? member : defaultStaff;
 }
 
 export function getStaffMembers(): StaffMember[] {
