@@ -8,7 +8,7 @@ export function Footer() {
   return (
     <footer
       id="kontak"
-      className="border-t border-blue-950 bg-blue-900 text-blue-50"
+      className="border-t border-blue-950 bg-blue-900 text-white"
     >
       <Container className="py-14 sm:py-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
@@ -25,24 +25,24 @@ export function Footer() {
                 <span className="text-base font-bold tracking-tight text-white">
                   {siteConfig.name}
                 </span>
-                <span className="text-xs font-medium text-blue-200">
+                <span className="text-xs font-medium text-white">
                   Layanan Akademik
                 </span>
               </div>
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-blue-100">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white">
               {siteConfig.description}
             </p>
-            <address className="mt-6 flex flex-col gap-2.5 text-sm not-italic text-blue-100">
+            <address className="mt-6 flex flex-col gap-2.5 text-sm not-italic text-white">
               <span className="inline-flex items-center gap-2.5">
-                <MapPin className="h-4 w-4 shrink-0 text-blue-200" />
+                <MapPin className="h-4 w-4 shrink-0 text-white" />
                 {siteConfig.contact.address}
               </span>
               <a
                 href={`mailto:${siteConfig.contact.email}`}
                 className="inline-flex items-center gap-2.5 transition-colors hover:text-white"
               >
-                <Mail className="h-4 w-4 shrink-0 text-blue-200" />
+                <Mail className="h-4 w-4 shrink-0 text-white" />
                 {siteConfig.contact.email}
               </a>
               <a
@@ -51,11 +51,11 @@ export function Footer() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2.5 transition-colors hover:text-white"
               >
-                <MessageCircle className="h-4 w-4 shrink-0 text-blue-200" />
+                <MessageCircle className="h-4 w-4 shrink-0 text-white" />
                 {siteConfig.contact.whatsapp}
               </a>
-              <span className="inline-flex items-center gap-2.5 text-blue-100">
-                <Clock className="h-4 w-4 shrink-0 text-blue-200" />
+              <span className="inline-flex items-center gap-2.5 text-white">
+                <Clock className="h-4 w-4 shrink-0 text-white" />
                 {siteConfig.contact.hours}
               </span>
             </address>
@@ -63,7 +63,7 @@ export function Footer() {
 
           {footerNav.map((group) => (
             <div key={group.title}>
-              <h4 className="mb-4 text-xs font-bold uppercase tracking-wider text-blue-100">
+              <h4 className="mb-4 text-xs font-bold uppercase tracking-wider text-white">
                 {group.title}
               </h4>
               <ul className="grid gap-2.5 text-sm">
@@ -71,7 +71,7 @@ export function Footer() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-blue-50 transition-colors hover:text-white hover:underline underline-offset-4"
+                      className="text-white transition-colors hover:text-white hover:underline underline-offset-4"
                     >
                       {link.label}
                     </Link>
@@ -82,7 +82,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-blue-950 pt-6 text-xs text-blue-200 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-blue-950 pt-6 text-xs text-white sm:flex-row sm:items-center sm:justify-between">
           <span>© {siteConfig.legalName}. Seluruh hak dilindungi.</span>
           <span className="max-w-xl sm:text-right">
             Skor atau hasil pemeriksaan ditentukan oleh penyedia layanan pemeriksaan dan tidak

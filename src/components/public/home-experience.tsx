@@ -364,7 +364,7 @@ export function HomeExperience() {
                     secara transparan
                   </span>
                 </h2>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-white sm:text-base">
                   Setiap perubahan status pesanan tersimpan pada timeline yang dapat
                   Anda lihat. Pesan tanpa akun? Gunakan nomor pesanan atau tautan
                   aman yang dikirim ke email dan WhatsApp Anda.
@@ -373,12 +373,12 @@ export function HomeExperience() {
               <div className="flex flex-col items-start gap-3 lg:items-end">
                 <Link
                   href="/lacak"
-                  className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3.5 text-sm font-semibold text-slate-950 transition-all hover:bg-blue-400"
+                  className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3.5 text-sm font-semibold text-white transition-all hover:bg-blue-400"
                 >
                   Lacak Pesanan Sekarang
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <span className="font-mono text-xs text-slate-400">
+                <span className="font-mono text-xs text-white">
                   Contoh nomor pesanan: ORD-20261211-0001
                 </span>
               </div>
