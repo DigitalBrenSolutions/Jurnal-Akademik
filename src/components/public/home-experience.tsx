@@ -3,23 +3,19 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  Activity,
   ArrowRight,
   CheckCircle2,
   ChevronDown,
   FileCheck2,
-  Lock,
   QrCode,
   Search,
-  ShieldCheck,
   Sparkles,
-  Workflow,
 } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CategoryCard } from "@/components/services/category-card";
 import { ServiceCard } from "@/components/services/service-card";
-import { advantages, orderFlow } from "@/lib/data/content";
+import { orderFlow } from "@/lib/data/content";
 import { generalFaqs } from "@/lib/data/faqs";
 import {
   countServicesByCategory,
@@ -29,8 +25,6 @@ import {
 } from "@/lib/data/services";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
-
-const advantageIcons = [Workflow, ShieldCheck, Lock, Activity];
 
 export function HomeExperience() {
   const [openFaq, setOpenFaq] = useState<number>(0);
@@ -200,33 +194,6 @@ export function HomeExperience() {
                 </div>
               </div>
             </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* 2. KEUNGGULAN PLATFORM */}
-      <section className="border-b border-border bg-white py-12 sm:py-14">
-        <Container>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {advantages.map((adv, idx) => {
-              const Icon = advantageIcons[idx % advantageIcons.length];
-              return (
-                <div
-                  key={adv.title}
-                  className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-5 transition-colors hover:border-blue-200 hover:bg-blue-50/30"
-                >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-800">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="text-base font-bold text-slate-900">
-                    {adv.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-slate-600">
-                    {adv.description}
-                  </p>
-                </div>
-              );
-            })}
           </div>
         </Container>
       </section>

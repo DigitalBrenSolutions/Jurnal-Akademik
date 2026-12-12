@@ -28,30 +28,6 @@ export const orderFlow = [
   },
 ] as const;
 
-/** Keunggulan platform untuk homepage. */
-export const advantages = [
-  {
-    title: "Proses terdigitalisasi",
-    description:
-      "Seluruh tahapan pemesanan hingga pengiriman hasil tercatat dalam satu sistem.",
-  },
-  {
-    title: "Pembayaran transparan",
-    description:
-      "Tagihan dihitung ulang di server dan status pembayaran hanya berubah setelah tervalidasi.",
-  },
-  {
-    title: "Dokumen tersimpan privat",
-    description:
-      "Dokumen disimpan pada penyimpanan privat dengan akses terbatas dan tercatat.",
-  },
-  {
-    title: "Progres yang dapat dipantau",
-    description:
-      "Setiap perubahan status pesanan tersimpan pada timeline yang dapat Anda lihat.",
-  },
-] as const;
-
 export const aboutSections: ContentSection[] = [
   {
     heading: "Tentang platform",
