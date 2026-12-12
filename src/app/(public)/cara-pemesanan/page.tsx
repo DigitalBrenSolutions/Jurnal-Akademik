@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
-import { orderFlow } from "@/lib/data/content";
 
 export const metadata: Metadata = {
   title: "Cara Pemesanan",
@@ -26,6 +25,10 @@ const stepsSummary = [
     title: "Data pemesan & konfirmasi",
     description: "Isi data pemesan, tinjau harga final, lalu setujui ketentuan.",
   },
+  {
+    title: "Laporan hasil siap diunduh",
+    description: "Pantau progres dan unduh laporan hasil melalui tautan aman.",
+  },
 ];
 
 export default function CaraPemesananPage() {
@@ -38,8 +41,8 @@ export default function CaraPemesananPage() {
         description="Alur pemesanan dirancang sederhana dan transparan. Setiap tahapan tercatat sehingga Anda dapat memantau progres pekerjaan."
       />
 
-      <Container className="flex flex-col gap-12 py-10 sm:py-12">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <Container className="py-10 sm:py-12">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
           {stepsSummary.map((step, index) => (
             <div
               key={step.title}
@@ -53,23 +56,6 @@ export default function CaraPemesananPage() {
             </div>
           ))}
         </div>
-
-        <ol className="flex flex-col gap-4">
-          {orderFlow.map((step, index) => (
-            <li
-              key={step.title}
-              className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-base font-semibold text-foreground">{step.title}</h3>
-                <span className="inline-flex items-center rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
-                  Tahap {String(index + 1).padStart(2, "0")}
-                </span>
-              </div>
-              <p className="text-sm text-muted">{step.description}</p>
-            </li>
-          ))}
-        </ol>
       </Container>
     </>
   );
