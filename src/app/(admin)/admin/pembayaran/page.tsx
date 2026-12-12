@@ -4,7 +4,6 @@ import { AdminPageHeader } from "@/components/admin/admin-shell";
 import { AccessDenied } from "@/components/admin/access-denied";
 import { AdminPaymentsTable } from "@/components/admin/payments-table";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { Alert } from "@/components/ui/alert";
 import { hasPermission } from "@/lib/permissions";
 import {
   getCurrentStaff,
@@ -88,11 +87,6 @@ export default async function AdminPaymentsPage() {
           hint="Transaksi yang telah direfund"
         />
       </section>
-
-      <Alert variant="info" title="Ekspor laporan belum aktif">
-        Tombol ekspor CSV pada daftar di bawah akan aktif setelah integrasi
-        penyimpanan laporan dan pembuatan berkas terhubung ke backend.
-      </Alert>
 
       <AdminPaymentsTable
         payments={payments}

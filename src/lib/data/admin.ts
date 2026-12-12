@@ -4,7 +4,6 @@ import type {
   AdminActivityItem,
   AdminNotificationItem,
   AdminStats,
-  AuditLogEntry,
   CustomerAccount,
   CustomerNote,
   GatewayCallback,
@@ -487,118 +486,7 @@ export const customerNotes: CustomerNote[] = [
   },
 ];
 
-/* ------------------------------- Audit & aktivitas ------------------------------ */
-
-export const auditLogs: AuditLogEntry[] = [
-  {
-    id: "aud-0001",
-    actorName: "Rina Wijaya",
-    actorRole: "super_admin",
-    action: "auth.login",
-    description: "Masuk ke portal admin.",
-    ipAddress: "10.0.0.11",
-    createdAt: "2026-12-11T01:02:00.000Z",
-  },
-  {
-    id: "aud-0002",
-    actorName: "Rina Wijaya",
-    actorRole: "super_admin",
-    action: "payments.verify",
-    description: "Memverifikasi bukti transfer PAY-20261210-1006.",
-    referenceType: "payment",
-    referenceId: "pay-1006",
-    ipAddress: "10.0.0.24",
-    createdAt: "2026-12-10T08:10:00.000Z",
-  },
-  {
-    id: "aud-0003",
-    actorName: "Rina Wijaya",
-    actorRole: "super_admin",
-    action: "orders.change_status",
-    description: "Mengubah status ORD-20261207-1002 menjadi Sedang Dikerjakan.",
-    referenceType: "order",
-    referenceId: "ord-1002",
-    ipAddress: "10.0.0.15",
-    createdAt: "2026-12-10T06:35:00.000Z",
-  },
-  {
-    id: "aud-0004",
-    actorName: "Rina Wijaya",
-    actorRole: "super_admin",
-    action: "orders.assign",
-    description: "Menugaskan ORD-20261208-1007 kepada staf pelaksana.",
-    referenceType: "order",
-    referenceId: "ord-1007",
-    ipAddress: "10.0.0.15",
-    createdAt: "2026-12-08T04:05:00.000Z",
-  },
-  {
-    id: "aud-0005",
-    actorName: "Rina Wijaya",
-    actorRole: "super_admin",
-    action: "services.update",
-    description: "Memperbarui harga paket Prioritas pada Pemeriksaan Similarity.",
-    referenceType: "service",
-    referenceId: "SVC-001",
-    ipAddress: "10.0.0.11",
-    createdAt: "2026-12-07T02:20:00.000Z",
-  },
-  {
-    id: "aud-0006",
-    actorName: "Rina Wijaya",
-    actorRole: "super_admin",
-    action: "staff.update",
-    description: "Memperbarui data akun staf.",
-    referenceType: "staff",
-    referenceId: "staf-001",
-    ipAddress: "10.0.0.11",
-    createdAt: "2026-12-06T02:05:00.000Z",
-  },
-  {
-    id: "aud-0007",
-    actorName: "Rina Wijaya",
-    actorRole: "super_admin",
-    action: "documents.download",
-    description: "Mengunduh dokumen masukan skripsi-lengkap.pdf.",
-    referenceType: "document",
-    referenceId: "doc-1003-1",
-    ipAddress: "10.0.0.31",
-    createdAt: "2026-12-04T09:40:00.000Z",
-  },
-  {
-    id: "aud-0008",
-    actorName: "Rina Wijaya",
-    actorRole: "super_admin",
-    action: "settings.update",
-    description: "Memperbarui nomor rekening penerima pada pengaturan pembayaran.",
-    referenceType: "settings",
-    referenceId: "payment",
-    ipAddress: "10.0.0.11",
-    createdAt: "2026-12-03T03:15:00.000Z",
-  },
-  {
-    id: "aud-0009",
-    actorName: "Rina Wijaya",
-    actorRole: "super_admin",
-    action: "documents.delete",
-    description: "Menghapus dokumen internal revisi pada ORD-20261205-0006.",
-    referenceType: "document",
-    referenceId: "doc-0006-1",
-    ipAddress: "10.0.0.15",
-    createdAt: "2026-12-02T07:00:00.000Z",
-  },
-  {
-    id: "aud-0010",
-    actorName: "Rina Wijaya",
-    actorRole: "super_admin",
-    action: "customers.update",
-    description: "Menambahkan catatan pelayanan untuk pelanggan Nadia Putri.",
-    referenceType: "customer",
-    referenceId: "cus-002",
-    ipAddress: "10.0.0.18",
-    createdAt: "2026-12-01T02:45:00.000Z",
-  },
-];
+/* ------------------------------- Aktivitas ------------------------------ */
 
 export const activityFeed: AdminActivityItem[] = [
   {
@@ -829,12 +717,6 @@ export function getOrdersByCustomer(customerId: string): Order[] {
 
 export function getOrdersByStaff(staffId: string): Order[] {
   return getPlatformOrders().filter((order) => order.assignedStaffId === staffId);
-}
-
-export function getAuditLogs(): AuditLogEntry[] {
-  return [...auditLogs].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  );
 }
 
 export function getActivityFeed(): AdminActivityItem[] {

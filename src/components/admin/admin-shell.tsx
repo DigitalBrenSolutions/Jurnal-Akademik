@@ -17,7 +17,6 @@ import {
   Menu,
   ScrollText,
   Settings,
-  ShieldCheck,
   Users,
   UserCog,
   X,
@@ -54,7 +53,6 @@ const navItems: NavItem[] = [
   { label: "Laporan", href: "/admin/laporan", icon: ScrollText, permission: "reports.view" },
   { label: "Notifikasi", href: "/admin/notifikasi", icon: Bell, permission: "dashboard.view" },
   { label: "Pengaturan", href: "/admin/pengaturan", icon: Settings, permission: "settings.view" },
-  { label: "Audit Log", href: "/admin/audit-log", icon: ShieldCheck, permission: "audit_logs.view" },
 ];
 
 function useIsActive() {

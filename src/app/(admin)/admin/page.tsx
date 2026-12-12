@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   CheckCircle2,
   ClipboardList,
-  CreditCard,
   Loader,
   Sparkles,
   Wallet,
@@ -226,52 +225,6 @@ export default async function AdminDashboardPage() {
           </CardContent>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Ringkasan tindak lanjut</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-3">
-          <Link
-            href="/admin/pembayaran"
-            className="flex flex-col gap-1 rounded-xl border border-border p-4 transition-colors hover:border-secondary/40 hover:bg-muted-soft/60"
-          >
-            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <CreditCard className="h-4 w-4 text-secondary" aria-hidden="true" />
-              Verifikasi pembayaran
-            </span>
-            <span className="text-xs text-muted">
-              {payments.filter((payment) => payment.status === "verification").length} pembayaran
-              menunggu verifikasi bukti transfer.
-            </span>
-          </Link>
-          <Link
-            href="/admin/pesanan"
-            className="flex flex-col gap-1 rounded-xl border border-border p-4 transition-colors hover:border-secondary/40 hover:bg-muted-soft/60"
-          >
-            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <ClipboardList className="h-4 w-4 text-secondary" aria-hidden="true" />
-              Penugasan staf
-            </span>
-            <span className="text-xs text-muted">
-              {orders.filter((order) => order.status === "queued").length} pesanan dalam antrean
-              belum ditugaskan.
-            </span>
-          </Link>
-          <Link
-            href="/admin/laporan"
-            className="flex flex-col gap-1 rounded-xl border border-border p-4 transition-colors hover:border-secondary/40 hover:bg-muted-soft/60"
-          >
-            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <Sparkles className="h-4 w-4 text-secondary" aria-hidden="true" />
-              Laporan kinerja
-            </span>
-            <span className="text-xs text-muted">
-              Tinjau pendapatan, layanan terpopuler, dan performa staf.
-            </span>
-          </Link>
-        </CardContent>
-      </Card>
     </div>
   );
 }

@@ -2,7 +2,7 @@
  * Tipe data portal admin dan staf.
  *
  * Struktur ini mencerminkan tabel `profiles`, `roles`, `permissions`,
- * `staff_assignments`, `audit_logs`, `notifications`, serta data agregasi pada
+ * `staff_assignments`, `notifications`, serta data agregasi pada
  * PRD bagian 6 (spesifikasi admin portal) dan 7 (role & permission), sehingga
  * penggantian sumber data mock menjadi Supabase tidak mengubah komponen UI.
  */
@@ -116,20 +116,6 @@ export interface AdminNotificationItem {
   message: string;
   isRead: boolean;
   href?: string;
-  createdAt: string;
-}
-
-/** Aksi yang dicatat pada audit log (PRD 6.11). */
-export interface AuditLogEntry {
-  id: string;
-  actorName: string;
-  actorRole: StaffRole;
-  /** Nama aksi teknis, contoh: `orders.change_status`. */
-  action: string;
-  description: string;
-  referenceType?: string;
-  referenceId?: string;
-  ipAddress: string;
   createdAt: string;
 }
 

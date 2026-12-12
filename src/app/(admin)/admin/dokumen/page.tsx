@@ -4,7 +4,6 @@ import { AccessDenied } from "@/components/admin/access-denied";
 import { AdminPageHeader } from "@/components/admin/admin-shell";
 import { AdminDocumentsTable } from "@/components/admin/documents-table";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { Alert } from "@/components/ui/alert";
 import {
   getCurrentStaff,
   getCustomerAccountName,
@@ -87,11 +86,6 @@ export default async function AdminDocumentsPage() {
           hint="Hasil pekerjaan yang telah dikirim"
         />
       </section>
-
-      <Alert variant="info" title="Unduhan belum aktif">
-        Pengunduhan berkas akan aktif setelah penyimpanan dokumen (object storage)
-        terhubung ke portal.
-      </Alert>
 
       <AdminDocumentsTable documents={documents} canDelete={canDelete} />
     </div>

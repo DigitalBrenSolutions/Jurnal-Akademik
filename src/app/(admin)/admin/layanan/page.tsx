@@ -4,7 +4,6 @@ import { AdminPageHeader } from "@/components/admin/admin-shell";
 import { AccessDenied } from "@/components/admin/access-denied";
 import { AdminServicesManager } from "@/components/admin/services-manager";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { Alert } from "@/components/ui/alert";
 import { hasPermission } from "@/lib/permissions";
 import { getCurrentStaff } from "@/lib/data/admin";
 import { services, serviceCategories } from "@/lib/data/services";
@@ -65,11 +64,6 @@ export default async function AdminServicesPage() {
           hint="Total paket pada seluruh layanan"
         />
       </section>
-
-      <Alert variant="info" title="Data katalog masih berupa contoh">
-        Harga, paket, dan estimasi di bawah berasal dari data contoh dan wajib
-        diganti dengan harga yang dimasukkan admin sebelum produksi (PRD 20.3).
-      </Alert>
 
       <AdminServicesManager
         categories={serviceCategories}

@@ -39,8 +39,7 @@ export type Permission =
   | "reports.view"
   | "reports.export"
   | "settings.view"
-  | "settings.update"
-  | "audit_logs.view";
+  | "settings.update";
 
 export const allPermissions: Permission[] = [
   "dashboard.view",
@@ -75,7 +74,6 @@ export const allPermissions: Permission[] = [
   "reports.export",
   "settings.view",
   "settings.update",
-  "audit_logs.view",
 ];
 
 /**
