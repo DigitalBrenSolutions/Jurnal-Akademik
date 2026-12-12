@@ -78,75 +78,13 @@ export const allPermissions: Permission[] = [
   "audit_logs.view",
 ];
 
-/** Pemetaan role → permission mengikuti matriks PRD 7.2. */
+/**
+ * Pemetaan role → permission. Sistem hanya memiliki satu role (Super Admin)
+ * yang memegang seluruh permission, sehingga semua fitur portal tersedia
+ * penuh tanpa pembatasan menu (PRD 7.2).
+ */
 export const rolePermissions: Record<StaffRole, Permission[]> = {
   super_admin: allPermissions,
-
-  admin: [
-    "dashboard.view",
-    "orders.view",
-    "orders.view_all",
-    "orders.create",
-    "orders.update",
-    "orders.cancel",
-    "orders.assign",
-    "orders.change_status",
-    "customers.view",
-    "customers.update",
-    "customers.suspend",
-    "services.view",
-    "services.create",
-    "services.update",
-    "services.delete",
-    "payments.view",
-    "documents.view",
-    "documents.download",
-    "documents.upload",
-    "documents.delete",
-    "reports.view",
-    "staff.view",
-    "settings.view",
-    "audit_logs.view",
-  ],
-
-  customer_service: [
-    "dashboard.view",
-    "orders.view",
-    "orders.view_all",
-    "orders.update",
-    "customers.view",
-    "customers.update",
-    "services.view",
-    "payments.view",
-    "documents.view",
-    "documents.download",
-  ],
-
-  finance: [
-    "dashboard.view",
-    "orders.view",
-    "orders.view_all",
-    "customers.view",
-    "services.view",
-    "payments.view",
-    "payments.verify",
-    "payments.refund",
-    "payments.export",
-    "reports.view",
-    "reports.export",
-  ],
-
-  operator: [
-    "dashboard.view",
-    "orders.view",
-    "orders.view_assigned",
-    "orders.change_status",
-    "services.view",
-    "documents.view",
-    "documents.download",
-    "documents.upload",
-    "reports.view",
-  ],
 };
 
 export function hasPermission(role: StaffRole, permission: Permission): boolean {

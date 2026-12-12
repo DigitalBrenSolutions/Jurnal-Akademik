@@ -9,30 +9,15 @@
 
 import type { Payment } from "@/types/order";
 
-/** Role sesuai PRD 7.1. */
-export type StaffRole =
-  | "super_admin"
-  | "admin"
-  | "customer_service"
-  | "finance"
-  | "operator";
+/** Role yang tersedia. Sistem hanya memakai satu role: Super Admin. */
+export type StaffRole = "super_admin";
 
 export const staffRoleLabel: Record<StaffRole, string> = {
   super_admin: "Super Admin",
-  admin: "Admin",
-  customer_service: "Customer Service",
-  finance: "Finance",
-  operator: "Operator",
 };
 
 /** Role yang dapat mengakses portal admin/staf. */
-export const staffRoles: StaffRole[] = [
-  "super_admin",
-  "admin",
-  "customer_service",
-  "finance",
-  "operator",
-];
+export const staffRoles: StaffRole[] = ["super_admin"];
 
 export interface StaffMember {
   id: string;

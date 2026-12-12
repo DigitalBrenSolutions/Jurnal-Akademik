@@ -45,66 +45,6 @@ export const staffMembers: StaffMember[] = [
     completedAssignments: 0,
     onTimeRate: 1,
   },
-  {
-    id: "staf-002",
-    fullName: "Andi Prasetyo",
-    email: "andi.prasetyo@example.com",
-    phone: "081200000002",
-    role: "admin",
-    isActive: true,
-    createdAt: "2026-02-03T02:00:00.000Z",
-    activeAssignments: 0,
-    completedAssignments: 0,
-    onTimeRate: 1,
-  },
-  {
-    id: "staf-003",
-    fullName: "Maya Sari",
-    email: "maya.sari@example.com",
-    phone: "081200000003",
-    role: "customer_service",
-    isActive: true,
-    createdAt: "2026-03-18T02:00:00.000Z",
-    activeAssignments: 0,
-    completedAssignments: 0,
-    onTimeRate: 1,
-  },
-  {
-    id: "staf-004",
-    fullName: "Dimas Nugroho",
-    email: "dimas.nugroho@example.com",
-    phone: "081200000004",
-    role: "finance",
-    isActive: true,
-    createdAt: "2026-04-05T02:00:00.000Z",
-    activeAssignments: 0,
-    completedAssignments: 0,
-    onTimeRate: 1,
-  },
-  {
-    id: "staf-005",
-    fullName: "Yusuf Hidayat",
-    email: "yusuf.hidayat@example.com",
-    phone: "081200000005",
-    role: "operator",
-    isActive: true,
-    createdAt: "2026-05-20T02:00:00.000Z",
-    activeAssignments: 0,
-    completedAssignments: 0,
-    onTimeRate: 1,
-  },
-  {
-    id: "staf-006",
-    fullName: "Lestari Anggraini",
-    email: "lestari.anggraini@example.com",
-    phone: "081200000006",
-    role: "operator",
-    isActive: false,
-    createdAt: "2026-06-14T02:00:00.000Z",
-    activeAssignments: 0,
-    completedAssignments: 0,
-    onTimeRate: 1,
-  },
 ];
 
 /**
@@ -242,13 +182,6 @@ function buildOrder(input: ExtraOrderInput): Order {
   };
 }
 
-/** Penugasan staf pada pesanan pelanggan yang sudah ada (PRD 6.2). */
-const orderAssignments: Record<string, string> = {
-  "ord-0002": "staf-005",
-  "ord-0005": "staf-005",
-  "ord-0006": "staf-005",
-};
-
 const extraOrders: Order[] = [
   buildOrder({
     id: "ord-1001",
@@ -262,7 +195,6 @@ const extraOrders: Order[] = [
     unitPrice: 6000,
     createdAt: "2026-12-09T01:10:00.000Z",
     deadlineAt: "2026-12-12T09:00:00.000Z",
-    assignedStaffId: "staf-005",
     documentName: "proposal-tesis.pdf",
   }),
   buildOrder({
@@ -277,7 +209,6 @@ const extraOrders: Order[] = [
     unitPrice: 400,
     createdAt: "2026-12-07T03:40:00.000Z",
     deadlineAt: "2026-12-13T09:00:00.000Z",
-    assignedStaffId: "staf-005",
     documentName: "artikel-ilmiah.docx",
   }),
   buildOrder({
@@ -293,7 +224,6 @@ const extraOrders: Order[] = [
     createdAt: "2026-12-02T02:15:00.000Z",
     deadlineAt: "2026-12-05T09:00:00.000Z",
     completedAt: "2026-12-04T10:20:00.000Z",
-    assignedStaffId: "staf-005",
     documentName: "skripsi-lengkap.pdf",
   }),
   buildOrder({
@@ -349,19 +279,12 @@ const extraOrders: Order[] = [
     unitPrice: 10000,
     createdAt: "2026-12-08T04:00:00.000Z",
     deadlineAt: "2026-12-12T09:00:00.000Z",
-    assignedStaffId: "staf-005",
     documentName: "bab-4-5.pdf",
   }),
 ];
 
 /** Seluruh pesanan platform (semua pelanggan) untuk kebutuhan portal admin. */
-export const platformOrders: Order[] = [
-  ...customerOrders.map((order) => ({
-    ...order,
-    assignedStaffId: orderAssignments[order.id],
-  })),
-  ...extraOrders,
-];
+export const platformOrders: Order[] = [...customerOrders, ...extraOrders];
 
 /* -------------------------------- Pembayaran -------------------------------- */
 
@@ -561,14 +484,14 @@ export const customerNotes: CustomerNote[] = [
   {
     id: "cnote-0001",
     customerId: "cus-001",
-    authorName: "Maya Sari",
+    authorName: "Rina Wijaya",
     note: "Pelanggan responsif; menyukai komunikasi melalui email.",
     createdAt: "2026-12-05T03:00:00.000Z",
   },
   {
     id: "cnote-0002",
     customerId: "cus-005",
-    authorName: "Maya Sari",
+    authorName: "Rina Wijaya",
     note: "Akun ditangguhkan sementara terkait peninjauan permintaan refund.",
     createdAt: "2026-12-06T04:30:00.000Z",
   },
@@ -588,8 +511,8 @@ export const auditLogs: AuditLogEntry[] = [
   },
   {
     id: "aud-0002",
-    actorName: "Dimas Nugroho",
-    actorRole: "finance",
+    actorName: "Rina Wijaya",
+    actorRole: "super_admin",
     action: "payments.verify",
     description: "Memverifikasi bukti transfer PAY-20261210-1006.",
     referenceType: "payment",
@@ -599,8 +522,8 @@ export const auditLogs: AuditLogEntry[] = [
   },
   {
     id: "aud-0003",
-    actorName: "Andi Prasetyo",
-    actorRole: "admin",
+    actorName: "Rina Wijaya",
+    actorRole: "super_admin",
     action: "orders.change_status",
     description: "Mengubah status ORD-20261207-1002 menjadi Sedang Dikerjakan.",
     referenceType: "order",
@@ -610,10 +533,10 @@ export const auditLogs: AuditLogEntry[] = [
   },
   {
     id: "aud-0004",
-    actorName: "Andi Prasetyo",
-    actorRole: "admin",
+    actorName: "Rina Wijaya",
+    actorRole: "super_admin",
     action: "orders.assign",
-    description: "Menugaskan ORD-20261208-1007 kepada Yusuf Hidayat.",
+    description: "Menugaskan ORD-20261208-1007 kepada staf pelaksana.",
     referenceType: "order",
     referenceId: "ord-1007",
     ipAddress: "10.0.0.15",
@@ -634,17 +557,17 @@ export const auditLogs: AuditLogEntry[] = [
     id: "aud-0006",
     actorName: "Rina Wijaya",
     actorRole: "super_admin",
-    action: "staff.update_role",
-    description: "Mengubah role Lestari Anggraini menjadi Operator.",
+    action: "staff.update",
+    description: "Memperbarui data akun staf.",
     referenceType: "staff",
-    referenceId: "staf-006",
+    referenceId: "staf-001",
     ipAddress: "10.0.0.11",
     createdAt: "2026-12-06T02:05:00.000Z",
   },
   {
     id: "aud-0007",
-    actorName: "Yusuf Hidayat",
-    actorRole: "operator",
+    actorName: "Rina Wijaya",
+    actorRole: "super_admin",
     action: "documents.download",
     description: "Mengunduh dokumen masukan skripsi-lengkap.pdf.",
     referenceType: "document",
@@ -665,8 +588,8 @@ export const auditLogs: AuditLogEntry[] = [
   },
   {
     id: "aud-0009",
-    actorName: "Andi Prasetyo",
-    actorRole: "admin",
+    actorName: "Rina Wijaya",
+    actorRole: "super_admin",
     action: "documents.delete",
     description: "Menghapus dokumen internal revisi pada ORD-20261205-0006.",
     referenceType: "document",
@@ -676,8 +599,8 @@ export const auditLogs: AuditLogEntry[] = [
   },
   {
     id: "aud-0010",
-    actorName: "Maya Sari",
-    actorRole: "customer_service",
+    actorName: "Rina Wijaya",
+    actorRole: "super_admin",
     action: "customers.update",
     description: "Menambahkan catatan pelayanan untuk pelanggan Nadia Putri.",
     referenceType: "customer",
@@ -690,28 +613,28 @@ export const auditLogs: AuditLogEntry[] = [
 export const activityFeed: AdminActivityItem[] = [
   {
     id: "act-0001",
-    actorName: "Dimas Nugroho",
+    actorName: "Rina Wijaya",
     action: "memverifikasi pembayaran",
     target: "PAY-20261210-1006",
     createdAt: "2026-12-10T08:10:00.000Z",
   },
   {
     id: "act-0002",
-    actorName: "Andi Prasetyo",
+    actorName: "Rina Wijaya",
     action: "memperbarui status pesanan",
     target: "ORD-20261207-1002",
     createdAt: "2026-12-10T06:35:00.000Z",
   },
   {
     id: "act-0003",
-    actorName: "Yusuf Hidayat",
+    actorName: "Rina Wijaya",
     action: "mengunggah hasil pengerjaan",
     target: "ORD-20261202-1003",
     createdAt: "2026-12-04T10:20:00.000Z",
   },
   {
     id: "act-0004",
-    actorName: "Maya Sari",
+    actorName: "Rina Wijaya",
     action: "menambahkan catatan pelanggan",
     target: "Nadia Putri",
     createdAt: "2026-12-01T02:45:00.000Z",
@@ -995,13 +918,9 @@ export function getStaffStats(): StaffMember[] {
       activeAssignments: assigned.filter((order) =>
         PROCESSING_STATUSES.includes(order.status),
       ).length,
-      completedAssignments: completed.length + (member.id === "staf-005" ? 118 : 0),
+      completedAssignments: completed.length,
       onTimeRate:
-        member.id === "staf-005" && onTime.length > 0
-          ? 0.94
-          : completed.length > 0
-            ? onTime.length / completed.length
-            : 1,
+        completed.length > 0 ? onTime.length / completed.length : 1,
     };
   });
 }

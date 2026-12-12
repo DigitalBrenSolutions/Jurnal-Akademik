@@ -190,7 +190,7 @@ export function AdminStaffManager({
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [role, setRole] = useState<StaffRole>("operator");
+  const [role, setRole] = useState<StaffRole>("super_admin");
 
   const roleOptions = useMemo(() => staffRoles, []);
 
