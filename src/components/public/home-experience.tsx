@@ -351,7 +351,7 @@ export function HomeExperience() {
       {/* 6. PELACAKAN PESANAN (BLUE HIGHLIGHT) */}
       <section className="pb-16 sm:pb-20">
         <Container>
-          <div className="relative overflow-hidden rounded-3xl bg-blue-800 px-6 py-10 text-white shadow-xl sm:px-12 sm:py-14">
+          <div className="relative overflow-hidden rounded-3xl bg-blue-900 px-6 py-10 text-white shadow-xl sm:px-12 sm:py-14">
             <div className="relative grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-300">
