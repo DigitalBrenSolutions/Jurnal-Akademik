@@ -17,7 +17,7 @@ export function Accordion({
   className?: string;
 }) {
   const baseId = useId();
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
     <div className={cn("flex flex-col gap-3", className)}>
