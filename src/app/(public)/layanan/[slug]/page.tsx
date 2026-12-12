@@ -22,14 +22,8 @@ import { DetailSkeleton } from "@/components/ui/detail-skeleton";
 import { ServiceCard } from "@/components/services/service-card";
 import { ServiceIcon } from "@/components/services/service-icon";
 import { formatRupiah } from "@/lib/format";
-import {
-  getActiveServices,
-  getCategoryById,
-  getServiceBySlug,
-  getServicePackages,
-  getStartingPrice,
-  services,
-} from "@/lib/data/services";
+import { getCatalog, getServices } from "@/lib/data/catalog";
+import { getServicePackages, getStartingPrice } from "@/lib/data/services";
 import { pricingTypeLabel, type PricingType } from "@/types/catalog";
 
 const unitLabel: Record<PricingType, string> = {
@@ -45,7 +39,8 @@ function formatDuration(hours: number): string {
   return `${Math.round(hours / 24)} hari`;
 }
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const services = await getServices();
   return services.map((service) => ({ slug: service.slug }));
 }
 
@@ -55,7 +50,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const service = getServiceBySlug(slug);
+  const { services } = await getCatalog();
+  const service = services.find((item) => item.slug === slug);
 
   if (!service) {
     return { title: "Layanan tidak ditemukan" };
@@ -85,19 +81,20 @@ async function ServiceDetail({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const service = getServiceBySlug(slug);
+  const { services, categories } = await getCatalog();
+  const service = services.find((item) => item.slug === slug);
 
   if (!service || !service.isActive) {
     notFound();
   }
 
-  const category = getCategoryById(service.categoryId);
+  const category = categories.find((item) => item.id === service.categoryId);
   const packages = getServicePackages(service);
   const startingPrice = getStartingPrice(service);
   const isQuotation = service.pricingType === "custom_quote";
   const unit = unitLabel[service.pricingType];
 
-  const relatedServices = getActiveServices()
+  const relatedServices = services
     .filter((item) => item.categoryId === service.categoryId && item.id !== service.id)
     .slice(0, 3);
 

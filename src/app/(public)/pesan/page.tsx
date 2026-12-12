@@ -8,7 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { OrderWizard } from "@/components/dashboard/order-wizard";
-import { getActiveServices } from "@/lib/data/services";
+import { getServices } from "@/lib/data/catalog";
 
 export const metadata: Metadata = {
   title: "Buat Pesanan",
@@ -58,7 +58,7 @@ async function GuestOrderSection({
   searchParams: Promise<{ layanan?: string }>;
 }) {
   const { layanan } = await searchParams;
-  const services = getActiveServices();
+  const services = await getServices();
   const initialServiceSlug = services.find((service) => service.slug === layanan)?.slug ?? "";
 
   return <OrderWizard services={services} initialServiceSlug={initialServiceSlug} />;

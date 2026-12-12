@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site";
-import { getActiveServices } from "@/lib/data/services";
+import { getServices } from "@/lib/data/catalog";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteConfig.url;
 
   const staticRoutes: { path: string; priority: number }[] = [
@@ -26,7 +26,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route.priority,
   }));
 
-  const serviceEntries: MetadataRoute.Sitemap = getActiveServices().map((service) => ({
+  const services = await getServices();
+
+  const serviceEntries: MetadataRoute.Sitemap = services.map((service) => ({
     url: `${base}/layanan/${service.slug}`,
     changeFrequency: "weekly",
     priority: 0.8,

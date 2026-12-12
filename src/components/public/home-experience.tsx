@@ -17,26 +17,26 @@ import { CategoryCard } from "@/components/services/category-card";
 import { ServiceCard } from "@/components/services/service-card";
 import { orderFlow } from "@/lib/data/content";
 import { generalFaqs } from "@/lib/data/faqs";
-import {
-  countServicesByCategory,
-  getActiveServices,
-  getFeaturedServices,
-  serviceCategories,
-} from "@/lib/data/services";
+import { countServicesByCategory } from "@/lib/data/services";
 import { siteConfig } from "@/lib/site";
+import type { Service, ServiceCategory } from "@/types/catalog";
 import { cn } from "@/lib/utils";
 
-export function HomeExperience() {
+export function HomeExperience({
+  services,
+  categories,
+}: {
+  services: Service[];
+  categories: ServiceCategory[];
+}) {
   const [openFaq, setOpenFaq] = useState<number>(0);
 
-  const activeCategories = serviceCategories
-    .filter((c) => c.isActive)
-    .slice(0, 4);
+  const activeCategories = categories.slice(0, 4);
 
   const featuredServices = (() => {
-    const featured = getFeaturedServices();
+    const featured = services.filter((service) => service.isFeatured);
     if (featured.length >= 3) return featured.slice(0, 3);
-    return getActiveServices().slice(0, 3);
+    return services.slice(0, 3);
   })();
 
   const mainSteps = orderFlow;
@@ -222,7 +222,7 @@ export function HomeExperience() {
               <CategoryCard
                 key={category.id}
                 category={category}
-                serviceCount={countServicesByCategory(category.id)}
+                serviceCount={countServicesByCategory(services, category.id)}
               />
             ))}
           </div>
@@ -250,7 +250,7 @@ export function HomeExperience() {
 
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {featuredServices.map((service) => {
-              const cat = serviceCategories.find(
+              const cat = categories.find(
                 (c) => c.id === service.categoryId,
               );
               return (

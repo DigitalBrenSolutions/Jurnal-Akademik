@@ -6,7 +6,7 @@ import { AdminServicesManager } from "@/components/admin/services-manager";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { hasPermission } from "@/lib/permissions";
 import { getCurrentStaff } from "@/lib/data/admin";
-import { services, serviceCategories } from "@/lib/data/services";
+import { getCatalog } from "@/lib/data/catalog";
 
 export const metadata: Metadata = {
   title: "Layanan",
@@ -20,6 +20,7 @@ export default async function AdminServicesPage() {
   }
 
   const canManage = hasPermission(staff.role, "services.update");
+  const { services, categories } = await getCatalog({ includeInactive: true });
   const activeCount = services.filter((service) => service.isActive).length;
   const packageCount = services.reduce(
     (sum, service) => sum + service.packages.length,
@@ -52,7 +53,7 @@ export default async function AdminServicesPage() {
         />
         <StatCard
           label="Kategori"
-          value={serviceCategories.length}
+          value={categories.length}
           icon={Layers}
           tone="secondary"
           hint="Pengelompokan layanan"
@@ -66,7 +67,7 @@ export default async function AdminServicesPage() {
       </section>
 
       <AdminServicesManager
-        categories={serviceCategories}
+        categories={categories}
         services={services}
         canManage={canManage}
       />

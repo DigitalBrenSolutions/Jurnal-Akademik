@@ -1,6 +1,6 @@
 "use server";
 
-import { getServiceBySlug } from "@/lib/data/services";
+import { getServices } from "@/lib/data/catalog";
 import type { PricingType } from "@/types/catalog";
 
 /**
@@ -31,7 +31,8 @@ export type PriceResult =
 const QUANTITY_BASED: PricingType[] = ["per_page", "per_word"];
 
 export async function calculateOrderPrice(request: PriceRequest): Promise<PriceResult> {
-  const service = getServiceBySlug(request.slug);
+  const services = await getServices();
+  const service = services.find((item) => item.slug === request.slug);
 
   if (!service || !service.isActive) {
     return { ok: false, error: "Layanan tidak ditemukan atau sedang tidak aktif." };

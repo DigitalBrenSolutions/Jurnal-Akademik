@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { CatalogView } from "@/components/services/catalog-view";
-import { getActiveServices, serviceCategories } from "@/lib/data/services";
+import { getCatalog } from "@/lib/data/catalog";
 
 export const metadata: Metadata = {
   title: "Katalog Layanan",
@@ -31,8 +31,7 @@ async function CatalogSection({
 }) {
   const { kategori } = await searchParams;
 
-  const services = getActiveServices();
-  const categories = serviceCategories.filter((category) => category.isActive);
+  const { services, categories } = await getCatalog();
   const initialCategorySlug = categories.find((category) => category.slug === kategori)?.slug;
 
   return (
