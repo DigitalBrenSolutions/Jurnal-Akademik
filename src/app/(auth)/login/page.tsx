@@ -17,12 +17,12 @@ export default function LoginPage() {
   return (
     <AuthShell
       top={
-        <div className="flex flex-col items-center gap-5">
+        <div className="flex flex-col gap-5">
           <Link
             href="/"
             className={cn(
               buttonVariants({ variant: "outline", size: "sm" }),
-              "gap-1.5",
+              "gap-1.5 self-start",
             )}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
