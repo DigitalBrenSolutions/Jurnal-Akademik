@@ -8,7 +8,7 @@ export function Footer() {
   return (
     <footer
       id="kontak"
-      className="border-t border-blue-800 bg-blue-700 text-blue-50"
+      className="border-t border-blue-900 bg-blue-800 text-blue-50"
     >
       <Container className="py-14 sm:py-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
@@ -82,7 +82,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-blue-800 pt-6 text-xs text-blue-200 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-blue-900 pt-6 text-xs text-blue-200 sm:flex-row sm:items-center sm:justify-between">
           <span>© {siteConfig.legalName}. Seluruh hak dilindungi.</span>
           <span className="max-w-xl sm:text-right">
             Skor atau hasil pemeriksaan ditentukan oleh penyedia layanan pemeriksaan dan tidak
