@@ -11,7 +11,7 @@ export function Footer() {
       className="border-t border-blue-950 bg-blue-900 text-white"
     >
       <Container className="py-14 sm:py-16">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.7fr_1fr_1fr]">
           <div className="md:col-span-2 lg:col-span-1">
             <Link href="/" className="inline-flex items-center gap-3">
               <Image

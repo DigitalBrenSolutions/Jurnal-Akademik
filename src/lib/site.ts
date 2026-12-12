@@ -47,12 +47,4 @@ export const footerNav = [
       { label: "Kontak", href: "/kontak" },
     ],
   },
-  {
-    title: "Legal",
-    links: [
-      { label: "Kebijakan Privasi", href: "/kebijakan-privasi" },
-      { label: "Syarat & Ketentuan", href: "/syarat-ketentuan" },
-      { label: "Kebijakan Refund", href: "/kebijakan-refund" },
-    ],
-  },
 ] as const;
