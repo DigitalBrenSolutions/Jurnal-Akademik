@@ -4,7 +4,7 @@ import { siteConfig } from "@/lib/site";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-full flex-col bg-background">
+    <div className="flex min-h-svh flex-col bg-background">
       {children}
 
       <footer className="border-t border-border py-5">
