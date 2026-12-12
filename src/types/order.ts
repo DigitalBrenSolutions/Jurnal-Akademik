@@ -91,7 +91,6 @@ export interface Order {
   customerId: string;
   status: OrderStatus;
   subtotal: number;
-  discountAmount: number;
   totalAmount: number;
   customerNotes?: string;
   deadlineAt: string;

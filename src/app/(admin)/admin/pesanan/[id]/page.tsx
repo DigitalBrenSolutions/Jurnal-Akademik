@@ -227,14 +227,6 @@ async function AdminOrderDetail({
                     {formatRupiah(order.subtotal)}
                   </dd>
                 </div>
-                {order.discountAmount > 0 ? (
-                  <div className="flex items-center justify-between">
-                    <dt className="text-muted">Diskon</dt>
-                    <dd className="font-medium text-success">
-                      −{formatRupiah(order.discountAmount)}
-                    </dd>
-                  </div>
-                ) : null}
                 <div className="flex items-center justify-between border-t border-border pt-2">
                   <dt className="font-semibold text-foreground">Total</dt>
                   <dd className="text-base font-semibold text-foreground">

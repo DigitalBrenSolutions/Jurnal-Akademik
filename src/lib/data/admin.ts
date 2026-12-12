@@ -114,7 +114,6 @@ function buildOrder(input: ExtraOrderInput): Order {
     customerId: input.customerId,
     status: input.status,
     subtotal,
-    discountAmount: 0,
     totalAmount: subtotal,
     deadlineAt: input.deadlineAt,
     createdAt: input.createdAt,
