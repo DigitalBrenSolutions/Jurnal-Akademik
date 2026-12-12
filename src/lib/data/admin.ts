@@ -59,15 +59,6 @@ const SESSION_COOKIE = "pustakin_staff_id";
 /** Staf bawaan bila belum ada sesi masuk. */
 const defaultStaff: StaffMember = staffMembers[0];
 
-/** Daftar akun demo aktif untuk ditampilkan pada halaman masuk. */
-export const demoAccounts = staffMembers
-  .filter((member) => member.isActive)
-  .map((member) => ({
-    name: member.fullName,
-    email: member.email,
-    role: member.role,
-  }));
-
 /** Memvalidasi kredensial demo lalu mengembalikan staf aktif yang cocok. */
 export function authenticateStaff(email: string, password: string): StaffMember | null {
   if (password !== demoPassword) return null;
