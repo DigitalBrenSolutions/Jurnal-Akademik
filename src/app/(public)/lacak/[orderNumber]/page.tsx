@@ -7,7 +7,7 @@ import {
   Clock,
   Download,
   FileText,
-  Link2,
+  Hash,
   MessageCircle,
   QrCode,
   ShieldCheck,
@@ -21,11 +21,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DetailSkeleton } from "@/components/ui/detail-skeleton";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/dashboard/status-badge";
 import { OrderTimeline } from "@/components/dashboard/order-timeline";
-import {
-  getOrderByTrackingToken,
-  getTrackingByToken,
-  getTrackingRecords,
-} from "@/lib/data/tracking";
+import { getCustomerOrders, getOrderByNumber } from "@/lib/data/orders";
+import { getTrackingByOrderId } from "@/lib/data/tracking";
+import { getCustomerAccountById } from "@/lib/data/admin";
 import { getPaymentByOrderId } from "@/lib/data/payments";
 import { formatDateTime, formatFileSize, formatRupiah } from "@/lib/format";
 import { siteConfig } from "@/lib/site";
@@ -36,19 +34,19 @@ import {
 } from "@/types/order";
 
 export function generateStaticParams() {
-  return getTrackingRecords().map((record) => ({ token: record.token }));
+  return getCustomerOrders().map((order) => ({ orderNumber: order.orderNumber }));
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ token: string }>;
+  params: Promise<{ orderNumber: string }>;
 }): Promise<Metadata> {
-  const { token } = await params;
-  const order = getOrderByTrackingToken(token);
+  const { orderNumber } = await params;
+  const order = getOrderByNumber(orderNumber);
 
   return {
-    title: order ? `Pesanan ${order.orderNumber}` : "Tautan tidak ditemukan",
+    title: order ? `Pesanan ${order.orderNumber}` : "Pesanan tidak ditemukan",
     robots: { index: false, follow: false },
   };
 }
@@ -56,34 +54,30 @@ export async function generateMetadata({
 export default function TrackingDetailPage({
   params,
 }: {
-  params: Promise<{ token: string }>;
+  params: Promise<{ orderNumber: string }>;
 }) {
   return (
     <Suspense fallback={<Container className="py-10 sm:py-12"><DetailSkeleton /></Container>}>
-      <SecureOrder params={params} />
+      <TrackedOrder params={params} />
     </Suspense>
   );
 }
 
-/** Menyamarkan token agar tetap terbaca sebagian tanpa membuka nilai penuh. */
-function maskToken(token: string): string {
-  if (token.length <= 8) return token;
-  return `${token.slice(0, 4)}••••${token.slice(-4)}`;
-}
-
-async function SecureOrder({ params }: { params: Promise<{ token: string }> }) {
-  const { token } = await params;
-  const record = getTrackingByToken(token);
-
-  if (!record) {
-    notFound();
-  }
-
-  const order = getOrderByTrackingToken(token);
+async function TrackedOrder({
+  params,
+}: {
+  params: Promise<{ orderNumber: string }>;
+}) {
+  const { orderNumber } = await params;
+  const order = getOrderByNumber(orderNumber);
 
   if (!order) {
     notFound();
   }
+
+  const record = getTrackingByOrderId(order.id);
+  const customer = getCustomerAccountById(order.customerId);
+  const contact = record?.contact ?? customer ?? undefined;
 
   const payment = getPaymentByOrderId(order.id);
   const documents = order.documents.filter(
@@ -103,15 +97,15 @@ async function SecureOrder({ params }: { params: Promise<{ token: string }> }) {
           { label: "Lacak Pesanan", href: "/lacak" },
           { label: order.orderNumber },
         ]}
-        eyebrow="Akses aman"
+        eyebrow="Pelacakan pesanan"
         title={order.orderNumber}
-        description={`Dibuat ${formatDateTime(order.createdAt)} · Tautan ${maskToken(record.token)}`}
+        description={`Dibuat ${formatDateTime(order.createdAt)}`}
       >
         <div className="flex flex-wrap items-center gap-3">
           <OrderStatusBadge status={order.status} />
           <span className="flex items-center gap-1.5 text-sm text-muted">
             <ShieldCheck className="h-4 w-4 text-success" aria-hidden="true" />
-            Dibuka melalui tautan aman
+            Dilacak melalui nomor pesanan
           </span>
         </div>
       </PageHeader>
@@ -258,7 +252,7 @@ async function SecureOrder({ params }: { params: Promise<{ token: string }> }) {
                   </p>
                 )}
                 <p className="text-xs text-muted">
-                  Dokumen hasil hanya dapat diunduh melalui tautan aman ini.
+                  Dokumen hasil hanya dapat diunduh dari halaman lacak ini.
                 </p>
               </CardContent>
             </Card>
@@ -304,29 +298,21 @@ async function SecureOrder({ params }: { params: Promise<{ token: string }> }) {
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-muted">Nama</span>
                   <span className="font-medium text-foreground">
-                    {record.contact.fullName}
+                    {contact?.fullName ?? "—"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-muted">Email</span>
                   <span className="font-medium text-foreground">
-                    {record.contact.email}
+                    {contact?.email ?? "—"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-muted">WhatsApp</span>
                   <span className="font-medium text-foreground">
-                    {record.contact.phone}
+                    {contact?.phone ?? "—"}
                   </span>
                 </div>
-                {record.expiresAt ? (
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted">Tautan berlaku sampai</span>
-                    <span className="font-medium text-foreground">
-                      {formatDateTime(record.expiresAt)}
-                    </span>
-                  </div>
-                ) : null}
               </CardContent>
             </Card>
 
@@ -358,14 +344,15 @@ async function SecureOrder({ params }: { params: Promise<{ token: string }> }) {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Link2 className="h-4 w-4 text-muted" aria-hidden="true" />
-                  Simpan tautan ini
+                  <Hash className="h-4 w-4 text-muted" aria-hidden="true" />
+                  Simpan nomor pesanan
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
                 <p className="text-sm text-muted">
-                  Tautan aman ini bersifat rahasia. Jangan bagikan kepada orang lain
-                  karena siapa pun yang memilikinya dapat melihat pesanan Anda.
+                  Simpan nomor pesanan <span className="font-medium text-foreground">{order.orderNumber}</span> untuk
+                  melacak status dan hasil pesanan kapan saja melalui halaman Lacak
+                  Pesanan.
                 </p>
                 <Link
                   href="/lacak"
@@ -378,7 +365,7 @@ async function SecureOrder({ params }: { params: Promise<{ token: string }> }) {
 
             <div className="flex flex-wrap gap-2">
               <Badge variant="neutral">Akses tanpa akun</Badge>
-              <Badge variant="outline">Tautan rahasia</Badge>
+              <Badge variant="outline">Berdasarkan nomor pesanan</Badge>
             </div>
           </div>
         </div>

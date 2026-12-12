@@ -1,16 +1,15 @@
 /**
- * Tipe data pelacakan pesanan tamu (tanpa akun).
+ * Tipe data pelacakan pesanan.
  *
- * Model akses: pelanggan dapat memesan tanpa membuat akun. Status dan hasil
- * pekerjaan dibuka melalui tautan aman ber-token yang dikirim ke email/WhatsApp
- * pelanggan, bukan melalui sesi login (lihat diskusi arsitektur tamu + akun
- * opsional). Token tidak dapat ditebak dan mewakili hak akses pada satu pesanan.
+ * Pelacakan dilakukan dengan nomor pesanan yang tercantum pada konfirmasi
+ * pemesanan pelanggan (email/WhatsApp), tanpa perlu masuk ke akun. Struktur di
+ * bawah menyalurkan identitas pemesan yang ditampilkan pada halaman lacak.
  *
- * Struktur ini mencerminkan tabel `order_tracking_links` pada saat backend
- * terhubung, sehingga penggantian sumber data mock tidak mengubah komponen UI.
+ * Struktur ini mencerminkan tabel pesanan pada saat backend terhubung, sehingga
+ * penggantian sumber data mock tidak mengubah komponen UI.
  */
 
-/** Identitas pemesan tamu yang dipakai untuk menghubungi pelanggan. */
+/** Identitas pemesan yang dipakai untuk menghubungi pelanggan. */
 export interface GuestContact {
   fullName: string;
   email: string;
@@ -18,14 +17,8 @@ export interface GuestContact {
   institution?: string;
 }
 
-/** Tautan aman pencarian status pesanan atas nama pelanggan tamu. */
+/** Informasi pemesan untuk halaman lacak pesanan berdasarkan nomor pesanan. */
 export interface TrackingRecord {
-  /** Token rahasia pada URL, mis. `/lacak/{token}`. */
-  token: string;
   orderId: string;
   contact: GuestContact;
-  /** Waktu tautan dibuat (UTC, ISO string). */
-  createdAt: string;
-  /** Batas berlaku tautan (UTC, ISO string). Kosong berarti tanpa kedaluwarsa. */
-  expiresAt?: string;
 }

@@ -13,7 +13,7 @@ import { getActiveServices } from "@/lib/data/services";
 export const metadata: Metadata = {
   title: "Buat Pesanan",
   description:
-    "Pesan layanan akademik tanpa perlu membuat akun. Pilih layanan dan paket, unggah dokumen, lalu terima tautan aman berisi status dan hasil pesanan.",
+    "Pesan layanan akademik tanpa perlu membuat akun. Pilih layanan dan paket, unggah dokumen, lalu pantau status dan hasil pesanan dengan nomor pesanan Anda.",
 };
 
 const guestHighlights = [
@@ -25,9 +25,9 @@ const guestHighlights = [
   },
   {
     icon: Link2,
-    title: "Tautan aman",
+    title: "Lacak dengan nomor pesanan",
     description:
-      "Status dan hasil pesanan dibuka melalui tautan rahasia ber-token yang dikirim ke email dan WhatsApp Anda.",
+      "Status dan hasil pesanan dibuka dengan nomor pesanan yang dikirim ke email dan WhatsApp Anda.",
   },
   {
     icon: QrCode,
@@ -39,7 +39,7 @@ const guestHighlights = [
     icon: MessageCircle,
     title: "Notifikasi WhatsApp",
     description:
-      "Perubahan status dikirim otomatis melalui WhatsApp beserta tautan aman pesanan Anda.",
+      "Perubahan status dikirim otomatis melalui WhatsApp beserta nomor pesanan Anda.",
   },
 ];
 
