@@ -12,7 +12,7 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { hasPermission } from "@/lib/permissions";
 import {
   getCurrentStaff,
-  getCustomerAccountName,
+  getCustomerNameMap,
   getPlatformOrders,
   getStaffMembers,
 } from "@/lib/data/admin";
@@ -45,12 +45,11 @@ export default async function AdminOrdersPage() {
     return <AccessDenied module="Pesanan" />;
   }
 
-  const orders = getPlatformOrders();
-
-  const customerNames: Record<string, string> = {};
-  for (const order of orders) {
-    customerNames[order.customerId] = getCustomerAccountName(order.customerId);
-  }
+  const [orders, customerNames, staffList] = await Promise.all([
+    getPlatformOrders(),
+    getCustomerNameMap(),
+    getStaffMembers(),
+  ]);
 
   const total = orders.length;
   const inProgress = orders.filter((order) =>
@@ -103,7 +102,7 @@ export default async function AdminOrdersPage() {
 
       <AdminOrdersTable
         orders={orders}
-        staff={getStaffMembers()}
+        staff={staffList}
         customerNames={customerNames}
       />
     </div>

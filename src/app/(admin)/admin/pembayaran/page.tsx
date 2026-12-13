@@ -7,7 +7,7 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { hasPermission } from "@/lib/permissions";
 import {
   getCurrentStaff,
-  getCustomerAccountName,
+  getCustomerNameMap,
   getPlatformOrders,
   getPlatformPayments,
 } from "@/lib/data/admin";
@@ -24,15 +24,18 @@ export default async function AdminPaymentsPage() {
     return <AccessDenied module="Pembayaran" />;
   }
 
-  const payments = getPlatformPayments();
-  const orders = getPlatformOrders();
+  const [payments, orders, customerNameMap] = await Promise.all([
+    getPlatformPayments(),
+    getPlatformOrders(),
+    getCustomerNameMap(),
+  ]);
 
   const orderNumbers: Record<string, string> = {};
   const customerNames: Record<string, string> = {};
 
   for (const order of orders) {
     orderNumbers[order.id] = order.orderNumber;
-    customerNames[order.id] = getCustomerAccountName(order.customerId);
+    customerNames[order.id] = customerNameMap[order.customerId] ?? order.customerId;
   }
 
   const totalReceived = payments

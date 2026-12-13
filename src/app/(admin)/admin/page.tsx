@@ -20,10 +20,9 @@ import {
   getActivityFeed,
   getAdminStats,
   getCurrentStaff,
-  getCustomerAccountName,
+  getCustomerNameMap,
   getPlatformOrders,
   getPlatformPayments,
-  mockNow,
 } from "@/lib/data/admin";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import type { SeriesPoint } from "@/types/admin";
@@ -39,9 +38,9 @@ const dayLabel = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
 });
 
-/** Membentuk deret tujuh hari terakhir (relatif `mockNow`) untuk grafik. */
+/** Membentuk deret tujuh hari terakhir (relatif waktu kini) untuk grafik. */
 function dailySeries(entries: { at: string; value: number }[]): SeriesPoint[] {
-  const nowMs = new Date(mockNow).getTime();
+  const nowMs = Date.now();
 
   return Array.from({ length: 7 }, (_, index) => {
     const key = new Date(nowMs - (6 - index) * DAY_MS).toISOString().slice(0, 10);
@@ -60,11 +59,14 @@ export default async function AdminDashboardPage() {
     return <AccessDenied module="Ringkasan" />;
   }
 
-  const stats = getAdminStats();
-  const orders = getPlatformOrders();
-  const payments = getPlatformPayments();
+  const [stats, orders, payments, activity, customerNames] = await Promise.all([
+    getAdminStats(),
+    getPlatformOrders(),
+    getPlatformPayments(),
+    getActivityFeed(),
+    getCustomerNameMap(),
+  ]);
   const recentOrders = orders.slice(0, 6);
-  const activity = getActivityFeed();
 
   const revenueSeries = dailySeries(
     payments
@@ -185,7 +187,7 @@ export default async function AdminDashboardPage() {
                           </Link>
                         </td>
                         <td className="py-3 pr-3 text-muted">
-                          {getCustomerAccountName(order.customerId)}
+                          {customerNames[order.customerId] ?? order.customerId}
                         </td>
                         <td className="py-3 pr-3">
                           <OrderStatusBadge status={order.status} />

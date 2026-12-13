@@ -1,54 +1,42 @@
 import { redirect } from "next/navigation";
-import type { Order, OrderStatus, Payment } from "@/types/order";
+import type {
+  DocumentRecord,
+  DocumentType,
+  Invoice,
+  Order,
+  OrderItem,
+  OrderNote,
+  OrderStatus,
+  OrderStatusLog,
+  Payment,
+  PaymentMethodType,
+  PaymentStatus,
+} from "@/types/order";
 import type {
   AdminActivityItem,
+  AdminNotificationCategory,
   AdminNotificationItem,
   AdminStats,
   CustomerAccount,
+  CustomerAccountStatus,
   CustomerNote,
   GatewayCallback,
   StaffMember,
   StaffRole,
 } from "@/types/admin";
-import { customerOrders } from "@/lib/data/orders";
-import { customerPayments } from "@/lib/data/payments";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * DATA MOCK — portal admin dan staf.
+ * Pembacaan data portal admin dari Supabase (PRD 6.1 — dashboard memakai data
+ * agregasi database sebenarnya, bukan data mock).
  *
- * PRD 26 poin 5–6 melarang data dummy menggantikan fitur produksi dan melarang
- * tombol atau menu dekoratif. Data di bawah hanya menyalurkan struktur UI;
- * seluruh alur wajib dihubungkan ke Supabase dan dihitung dari data nyata
- * sebelum produksi (PRD 6.1: "Dashboard harus menggunakan data agregasi
- * database sebenarnya").
- *
- * Seluruh tanggal memakai UTC dan dipatok pada `mockNow` agar hasil agregasi
- * tidak berubah antar render.
+ * Seluruh fungsi memakai klien server ber-sesi sehingga RLS `is_staff()`
+ * mengizinkan pembacaan tabel operasional. Nilai uang (BIGINT) dan waktu
+ * (timestamptz UTC) dipetakan ke tipe aplikasi camelCase.
  */
-
-import { mockNow } from "@/lib/data/mock-time";
-
-export { mockNow };
 
 /* ------------------------------------ Staf ------------------------------------ */
 
-export const staffMembers: StaffMember[] = [
-  {
-    id: "staf-001",
-    fullName: "Rina Wijaya",
-    email: "rina.wijaya@example.com",
-    phone: "081200000001",
-    role: "super_admin",
-    isActive: true,
-    createdAt: "2026-01-12T02:00:00.000Z",
-    activeAssignments: 0,
-    completedAssignments: 0,
-    onTimeRate: 1,
-  },
-];
-
-/** Bentuk baris tabel `staff` di Supabase (snake_case). */
 interface StaffRow {
   id: string;
   full_name: string;
@@ -100,560 +88,6 @@ export async function getStaffSession(): Promise<StaffMember | null> {
   return data ? mapStaffRow(data as StaffRow) : null;
 }
 
-/* --------------------------------- Pesanan ---------------------------------- */
-
-interface ExtraOrderInput {
-  id: string;
-  orderNumber: string;
-  customerId: string;
-  status: OrderStatus;
-  serviceId: string;
-  serviceName: string;
-  packageName: string;
-  quantity: number;
-  unitPrice: number;
-  createdAt: string;
-  deadlineAt: string;
-  completedAt?: string;
-  assignedStaffId?: string;
-  documentName?: string;
-}
-
-function buildOrder(input: ExtraOrderInput): Order {
-  const subtotal = input.unitPrice * input.quantity;
-
-  return {
-    id: input.id,
-    orderNumber: input.orderNumber,
-    customerId: input.customerId,
-    status: input.status,
-    subtotal,
-    totalAmount: subtotal,
-    deadlineAt: input.deadlineAt,
-    createdAt: input.createdAt,
-    updatedAt: input.completedAt ?? input.createdAt,
-    completedAt: input.completedAt,
-    assignedStaffId: input.assignedStaffId,
-    items: [
-      {
-        id: `oi-${input.id}`,
-        orderId: input.id,
-        serviceId: input.serviceId,
-        packageId: "",
-        serviceName: input.serviceName,
-        packageName: input.packageName,
-        quantity: input.quantity,
-        unitPrice: input.unitPrice,
-        subtotal,
-      },
-    ],
-    statusLogs: [
-      {
-        id: `osl-${input.id}-1`,
-        orderId: input.id,
-        oldStatus: null,
-        newStatus: "pending",
-        changedBy: "Sistem",
-        customerVisible: true,
-        createdAt: input.createdAt,
-      },
-      {
-        id: `osl-${input.id}-2`,
-        orderId: input.id,
-        oldStatus: "pending",
-        newStatus: input.status,
-        changedBy: "Sistem",
-        customerVisible: true,
-        createdAt: input.completedAt ?? input.createdAt,
-      },
-    ],
-    notes: [],
-    documents: input.documentName
-      ? [
-          {
-            id: `doc-${input.id}-1`,
-            orderId: input.id,
-            documentType: "customer_input",
-            originalFilename: input.documentName,
-            mimeType: "application/pdf",
-            fileSize: 1048576,
-            version: 1,
-            visibility: "customer",
-            createdAt: input.createdAt,
-          },
-        ]
-      : [],
-  };
-}
-
-const extraOrders: Order[] = [
-  buildOrder({
-    id: "ord-1001",
-    orderNumber: "ORD-20261209-1001",
-    customerId: "cus-002",
-    status: "paid",
-    serviceId: "SVC-002",
-    serviceName: "AI Detection",
-    packageName: "Reguler",
-    quantity: 24,
-    unitPrice: 6000,
-    createdAt: "2026-12-09T01:10:00.000Z",
-    deadlineAt: "2026-12-12T09:00:00.000Z",
-    documentName: "proposal-tesis.pdf",
-  }),
-  buildOrder({
-    id: "ord-1002",
-    orderNumber: "ORD-20261207-1002",
-    customerId: "cus-003",
-    status: "in_progress",
-    serviceId: "SVC-004",
-    serviceName: "Parafrase dan Penyuntingan",
-    packageName: "Parafrase Standar",
-    quantity: 3100,
-    unitPrice: 400,
-    createdAt: "2026-12-07T03:40:00.000Z",
-    deadlineAt: "2026-12-13T09:00:00.000Z",
-    documentName: "artikel-ilmiah.docx",
-  }),
-  buildOrder({
-    id: "ord-1003",
-    orderNumber: "ORD-20261202-1003",
-    customerId: "cus-004",
-    status: "completed",
-    serviceId: "SVC-001",
-    serviceName: "Pemeriksaan Similarity",
-    packageName: "Reguler",
-    quantity: 30,
-    unitPrice: 7500,
-    createdAt: "2026-12-02T02:15:00.000Z",
-    deadlineAt: "2026-12-05T09:00:00.000Z",
-    completedAt: "2026-12-04T10:20:00.000Z",
-    documentName: "skripsi-lengkap.pdf",
-  }),
-  buildOrder({
-    id: "ord-1004",
-    orderNumber: "ORD-20261211-1004",
-    customerId: "cus-005",
-    status: "waiting_payment",
-    serviceId: "SVC-005",
-    serviceName: "Konsultasi Skripsi",
-    packageName: "Sesi Tunggal",
-    quantity: 1,
-    unitPrice: 150000,
-    createdAt: "2026-12-11T00:30:00.000Z",
-    deadlineAt: "2026-12-18T09:00:00.000Z",
-    documentName: "draft-bab1.pdf",
-  }),
-  buildOrder({
-    id: "ord-1005",
-    orderNumber: "ORD-20261206-1005",
-    customerId: "cus-002",
-    status: "cancelled",
-    serviceId: "SVC-003",
-    serviceName: "Pemeriksaan DrillBit",
-    packageName: "Pemeriksaan Tunggal",
-    quantity: 1,
-    unitPrice: 25000,
-    createdAt: "2026-12-06T05:05:00.000Z",
-    deadlineAt: "2026-12-09T09:00:00.000Z",
-  }),
-  buildOrder({
-    id: "ord-1006",
-    orderNumber: "ORD-20261210-1006",
-    customerId: "cus-003",
-    status: "payment_verification",
-    serviceId: "SVC-007",
-    serviceName: "Pendampingan Jurnal",
-    packageName: "Penawaran khusus",
-    quantity: 1,
-    unitPrice: 900000,
-    createdAt: "2026-12-10T07:20:00.000Z",
-    deadlineAt: "2026-12-24T09:00:00.000Z",
-    documentName: "naskah-jurnal.docx",
-  }),
-  buildOrder({
-    id: "ord-1007",
-    orderNumber: "ORD-20261208-1007",
-    customerId: "cus-004",
-    status: "queued",
-    serviceId: "SVC-002",
-    serviceName: "AI Detection",
-    packageName: "Prioritas",
-    quantity: 18,
-    unitPrice: 10000,
-    createdAt: "2026-12-08T04:00:00.000Z",
-    deadlineAt: "2026-12-12T09:00:00.000Z",
-    documentName: "bab-4-5.pdf",
-  }),
-];
-
-/** Seluruh pesanan platform (semua pelanggan) untuk kebutuhan portal admin. */
-export const platformOrders: Order[] = [...customerOrders, ...extraOrders];
-
-/* -------------------------------- Pembayaran -------------------------------- */
-
-interface ExtraPaymentInput {
-  id: string;
-  orderId: string;
-  paymentNumber: string;
-  paymentMethod: Payment["paymentMethod"];
-  amount: number;
-  status: Payment["status"];
-  createdAt: string;
-  paidAt?: string;
-  expiredAt?: string;
-  proofUploaded?: boolean;
-}
-
-function buildPayment(input: ExtraPaymentInput): Payment {
-  const isBank = input.paymentMethod === "bank_transfer";
-
-  return {
-    id: input.id,
-    orderId: input.orderId,
-    paymentNumber: input.paymentNumber,
-    provider: isBank ? "Bank Transfer" : "QRIS Gateway",
-    providerReference: isBank
-      ? `TRF-${input.id.slice(-4)}-A1`
-      : `QR-${input.id.slice(-4)}-B2`,
-    paymentMethod: input.paymentMethod,
-    amount: input.amount,
-    status: input.status,
-    expiresAt: input.expiredAt,
-    paidAt: input.paidAt,
-    createdAt: input.createdAt,
-    bankAccount: isBank
-      ? {
-          bank: "Bank Contoh",
-          accountNumber: "1234567890",
-          accountName: "Pustakin",
-        }
-      : undefined,
-    proofUploaded: input.proofUploaded,
-  };
-}
-
-const extraPayments: Payment[] = [
-  buildPayment({
-    id: "pay-1001",
-    orderId: "ord-1001",
-    paymentNumber: "PAY-20261209-1001",
-    paymentMethod: "qris",
-    amount: 144000,
-    status: "paid",
-    createdAt: "2026-12-09T01:10:20.000Z",
-    paidAt: "2026-12-09T01:22:00.000Z",
-  }),
-  buildPayment({
-    id: "pay-1002",
-    orderId: "ord-1002",
-    paymentNumber: "PAY-20261207-1002",
-    paymentMethod: "bank_transfer",
-    amount: 1240000,
-    status: "paid",
-    createdAt: "2026-12-07T03:40:20.000Z",
-    paidAt: "2026-12-07T05:10:00.000Z",
-    proofUploaded: true,
-  }),
-  buildPayment({
-    id: "pay-1003",
-    orderId: "ord-1003",
-    paymentNumber: "PAY-20261202-1003",
-    paymentMethod: "qris",
-    amount: 225000,
-    status: "paid",
-    createdAt: "2026-12-02T02:15:20.000Z",
-    paidAt: "2026-12-02T02:31:00.000Z",
-  }),
-  buildPayment({
-    id: "pay-1004",
-    orderId: "ord-1004",
-    paymentNumber: "PAY-20261211-1004",
-    paymentMethod: "qris",
-    amount: 150000,
-    status: "waiting_payment",
-    createdAt: "2026-12-11T00:30:20.000Z",
-    expiredAt: "2026-12-11T12:30:20.000Z",
-  }),
-  buildPayment({
-    id: "pay-1005",
-    orderId: "ord-1005",
-    paymentNumber: "PAY-20261206-1005",
-    paymentMethod: "qris",
-    amount: 25000,
-    status: "expired",
-    createdAt: "2026-12-06T05:05:20.000Z",
-    expiredAt: "2026-12-06T17:05:20.000Z",
-  }),
-  buildPayment({
-    id: "pay-1006",
-    orderId: "ord-1006",
-    paymentNumber: "PAY-20261210-1006",
-    paymentMethod: "bank_transfer",
-    amount: 900000,
-    status: "verification",
-    createdAt: "2026-12-10T07:25:00.000Z",
-    proofUploaded: true,
-  }),
-  buildPayment({
-    id: "pay-1007",
-    orderId: "ord-1007",
-    paymentNumber: "PAY-20261208-1007",
-    paymentMethod: "qris",
-    amount: 180000,
-    status: "paid",
-    createdAt: "2026-12-08T04:00:20.000Z",
-    paidAt: "2026-12-08T04:12:00.000Z",
-  }),
-];
-
-/** Seluruh pembayaran platform (semua pelanggan). */
-export const platformPayments: Payment[] = [...customerPayments, ...extraPayments];
-
-/* --------------------------------- Pelanggan -------------------------------- */
-
-const rawCustomers: Omit<
-  CustomerAccount,
-  "ordersCount" | "totalSpent" | "lastOrderAt"
->[] = [
-  {
-    id: "cus-001",
-    fullName: "Budi Santoso",
-    email: "budi.santoso@example.com",
-    phone: "081234567890",
-    institution: "Universitas Contoh",
-    status: "active",
-    registeredAt: "2026-11-20T02:00:00.000Z",
-  },
-  {
-    id: "cus-002",
-    fullName: "Nadia Putri",
-    email: "nadia.putri@example.com",
-    phone: "081234567891",
-    institution: "Institut Teknologi Contoh",
-    status: "active",
-    registeredAt: "2026-10-02T02:00:00.000Z",
-  },
-  {
-    id: "cus-003",
-    fullName: "Ahmad Fauzi",
-    email: "ahmad.fauzi@example.com",
-    phone: "081234567892",
-    institution: "Universitas Negeri Contoh",
-    status: "active",
-    registeredAt: "2026-09-14T02:00:00.000Z",
-  },
-  {
-    id: "cus-004",
-    fullName: "Siti Rahma",
-    email: "siti.rahma@example.com",
-    phone: "081234567893",
-    institution: "Politeknik Contoh",
-    status: "pending",
-    registeredAt: "2026-12-01T02:00:00.000Z",
-  },
-  {
-    id: "cus-005",
-    fullName: "Dewi Lestari",
-    email: "dewi.lestari@example.com",
-    phone: "081234567894",
-    status: "suspended",
-    registeredAt: "2026-08-08T02:00:00.000Z",
-  },
-];
-
-export const customerAccounts: CustomerAccount[] = rawCustomers.map((customer) => {
-  const orders = platformOrders.filter((order) => order.customerId === customer.id);
-  const totalSpent = platformPayments
-    .filter(
-      (payment) =>
-        payment.status === "paid" &&
-        orders.some((order) => order.id === payment.orderId),
-    )
-    .reduce((sum, payment) => sum + payment.amount, 0);
-  const lastOrderAt = orders
-    .map((order) => order.createdAt)
-    .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0];
-
-  return {
-    ...customer,
-    ordersCount: orders.length,
-    totalSpent,
-    lastOrderAt,
-  };
-});
-
-/** Catatan pelayanan internal tentang pelanggan (PRD 6.5). */
-export const customerNotes: CustomerNote[] = [
-  {
-    id: "cnote-0001",
-    customerId: "cus-001",
-    authorName: "Rina Wijaya",
-    note: "Pelanggan responsif; menyukai komunikasi melalui email.",
-    createdAt: "2026-12-05T03:00:00.000Z",
-  },
-  {
-    id: "cnote-0002",
-    customerId: "cus-005",
-    authorName: "Rina Wijaya",
-    note: "Akun ditangguhkan sementara terkait peninjauan permintaan refund.",
-    createdAt: "2026-12-06T04:30:00.000Z",
-  },
-];
-
-/* ------------------------------- Aktivitas ------------------------------ */
-
-export const activityFeed: AdminActivityItem[] = [
-  {
-    id: "act-0001",
-    actorName: "Rina Wijaya",
-    action: "memverifikasi pembayaran",
-    target: "PAY-20261210-1006",
-    createdAt: "2026-12-10T08:10:00.000Z",
-  },
-  {
-    id: "act-0002",
-    actorName: "Rina Wijaya",
-    action: "memperbarui status pesanan",
-    target: "ORD-20261207-1002",
-    createdAt: "2026-12-10T06:35:00.000Z",
-  },
-  {
-    id: "act-0003",
-    actorName: "Rina Wijaya",
-    action: "mengunggah hasil pengerjaan",
-    target: "ORD-20261202-1003",
-    createdAt: "2026-12-04T10:20:00.000Z",
-  },
-  {
-    id: "act-0004",
-    actorName: "Rina Wijaya",
-    action: "menambahkan catatan pelanggan",
-    target: "Nadia Putri",
-    createdAt: "2026-12-01T02:45:00.000Z",
-  },
-];
-
-/* ------------------------------- Notifikasi admin ------------------------------ */
-
-export const adminNotifications: AdminNotificationItem[] = [
-  {
-    id: "anf-0001",
-    category: "new_order",
-    title: "Pesanan masuk",
-    message: "ORD-20261211-1004 dibuat oleh Dewi Lestari.",
-    isRead: false,
-    href: "/admin/pesanan/ord-1004",
-    createdAt: "2026-12-11T00:30:00.000Z",
-  },
-  {
-    id: "anf-0002",
-    category: "payment_received",
-    title: "Pembayaran diterima",
-    message: "PAY-20261209-1001 telah terverifikasi melalui QRIS.",
-    isRead: false,
-    href: "/admin/pembayaran/pay-1001",
-    createdAt: "2026-12-09T01:22:00.000Z",
-  },
-  {
-    id: "anf-0003",
-    category: "payment_failed",
-    title: "Pembayaran gagal",
-    message: "PAY-20261206-1005 kedaluwarsa sebelum pembayaran diterima.",
-    isRead: false,
-    href: "/admin/pembayaran/pay-1005",
-    createdAt: "2026-12-06T17:05:20.000Z",
-  },
-  {
-    id: "anf-0004",
-    category: "deadline_soon",
-    title: "Deadline mendekat",
-    message: "ORD-20261209-1001 mendekati tenggat pengerjaan.",
-    isRead: false,
-    href: "/admin/pesanan/ord-1001",
-    createdAt: "2026-12-10T23:00:00.000Z",
-  },
-  {
-    id: "anf-0005",
-    category: "needs_action",
-    title: "Membutuhkan tindakan",
-    message: "ORD-20261210-1006 menunggu verifikasi bukti transfer.",
-    isRead: true,
-    href: "/admin/pembayaran/pay-1006",
-    createdAt: "2026-12-10T07:25:00.000Z",
-  },
-  {
-    id: "anf-0006",
-    category: "new_assignment",
-    title: "Penugasan baru",
-    message: "ORD-20261208-1007 ditugaskan kepada Anda.",
-    isRead: true,
-    href: "/admin/pesanan/ord-1007",
-    createdAt: "2026-12-08T04:05:00.000Z",
-  },
-  {
-    id: "anf-0007",
-    category: "work_completed",
-    title: "Pekerjaan selesai",
-    message: "ORD-20261202-1003 telah selesai dan hasil diunggah.",
-    isRead: true,
-    href: "/admin/pesanan/ord-1003",
-    createdAt: "2026-12-04T10:20:00.000Z",
-  },
-];
-
-/* --------------------------- Riwayat callback gateway -------------------------- */
-
-export const gatewayCallbacks: GatewayCallback[] = [
-  {
-    id: "gcb-0001",
-    paymentId: "pay-1001",
-    event: "payment.success",
-    status: "processed",
-    payloadSummary: "order_id=ord-1001, amount=144000, status=settlement",
-    signatureValid: true,
-    receivedAt: "2026-12-09T01:22:00.000Z",
-  },
-  {
-    id: "gcb-0002",
-    paymentId: "pay-1007",
-    event: "payment.success",
-    status: "processed",
-    payloadSummary: "order_id=ord-1007, amount=180000, status=settlement",
-    signatureValid: true,
-    receivedAt: "2026-12-08T04:12:00.000Z",
-  },
-  {
-    id: "gcb-0003",
-    paymentId: "pay-1005",
-    event: "payment.expired",
-    status: "processed",
-    payloadSummary: "order_id=ord-1005, status=expire",
-    signatureValid: true,
-    receivedAt: "2026-12-06T17:05:20.000Z",
-  },
-  {
-    id: "gcb-0004",
-    paymentId: "pay-1004",
-    event: "payment.pending",
-    status: "received",
-    payloadSummary: "order_id=ord-1004, amount=150000, status=pending",
-    signatureValid: true,
-    receivedAt: "2026-12-11T00:30:30.000Z",
-  },
-  {
-    id: "gcb-0005",
-    paymentId: "pay-1006",
-    event: "payment.callback_rejected",
-    status: "failed",
-    payloadSummary: "Signature tidak cocok pada percobaan pertama.",
-    signatureValid: false,
-    receivedAt: "2026-12-10T07:26:00.000Z",
-  },
-];
-
-/* ---------------------------------- Helper ---------------------------------- */
-
 /**
  * Staf yang sedang masuk. Mengalihkan ke halaman masuk bila sesi tidak ada
  * atau akunnya bukan staf aktif (PRD 7 — RBAC).
@@ -664,96 +98,598 @@ export async function getCurrentStaff(): Promise<StaffMember> {
   return staff;
 }
 
-export function getStaffMembers(): StaffMember[] {
-  return [...staffMembers];
+export async function getStaffMembers(): Promise<StaffMember[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("staff")
+    .select("id, full_name, email, phone, role, is_active, created_at")
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return (data as StaffRow[]).map(mapStaffRow);
 }
 
-export function getStaffById(id: string): StaffMember | undefined {
-  return staffMembers.find((member) => member.id === id);
+export async function getStaffById(id: string): Promise<StaffMember | undefined> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("staff")
+    .select("id, full_name, email, phone, role, is_active, created_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? mapStaffRow(data as StaffRow) : undefined;
 }
 
-export function getStaffIdByName(name: string): string | undefined {
-  return staffMembers.find((member) => member.fullName === name)?.id;
+export async function getStaffIdByName(name: string): Promise<string | undefined> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("staff")
+    .select("id")
+    .eq("full_name", name)
+    .maybeSingle();
+  if (error) throw error;
+  return (data as { id: string } | null)?.id;
 }
 
-export function getPlatformOrders(): Order[] {
-  return [...platformOrders].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  );
+/* --------------------------------- Pesanan ---------------------------------- */
+
+interface OrderItemRow {
+  id: string;
+  order_id: string;
+  service_id: string | null;
+  package_id: string | null;
+  service_name: string;
+  package_name: string;
+  quantity: number;
+  unit_price: number;
+  subtotal: number;
 }
 
-export function getPlatformOrderById(id: string): Order | undefined {
-  return platformOrders.find((order) => order.id === id);
+interface OrderStatusLogRow {
+  id: string;
+  order_id: string;
+  old_status: OrderStatus | null;
+  new_status: OrderStatus;
+  changed_by: string;
+  customer_visible: boolean;
+  notes: string | null;
+  created_at: string;
 }
 
-export function getPlatformPayments(): Payment[] {
-  return [...platformPayments].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  );
+interface OrderNoteRow {
+  id: string;
+  order_id: string;
+  author_name: string;
+  note: string;
+  visibility: "internal" | "customer";
+  created_at: string;
 }
 
-export function getPlatformPaymentById(id: string): Payment | undefined {
-  return platformPayments.find((payment) => payment.id === id);
+interface DocumentRow {
+  id: string;
+  order_id: string;
+  document_type: DocumentType;
+  original_filename: string;
+  mime_type: string;
+  file_size: number;
+  version: number;
+  visibility: "customer" | "internal";
+  created_at: string;
 }
 
-export function getGatewayCallbacks(paymentId: string): GatewayCallback[] {
-  return gatewayCallbacks
-    .filter((callback) => callback.paymentId === paymentId)
-    .sort(
-      (a, b) => new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime(),
+interface OrderRow {
+  id: string;
+  order_number: string;
+  customer_id: string;
+  status: OrderStatus;
+  subtotal: number;
+  total_amount: number;
+  customer_notes: string | null;
+  deadline_at: string | null;
+  assigned_staff_id: string | null;
+  created_at: string;
+  updated_at: string;
+  completed_at: string | null;
+  order_items?: OrderItemRow[];
+  order_status_logs?: OrderStatusLogRow[];
+  order_notes?: OrderNoteRow[];
+  documents?: DocumentRow[];
+}
+
+/** Pilihan kolom pesanan beserta relasi anak (item, log status, catatan, dokumen). */
+const ORDER_SELECT = `
+  id, order_number, customer_id, status, subtotal, total_amount, customer_notes,
+  deadline_at, assigned_staff_id, created_at, updated_at, completed_at,
+  order_items ( id, order_id, service_id, package_id, service_name, package_name, quantity, unit_price, subtotal ),
+  order_status_logs ( id, order_id, old_status, new_status, changed_by, customer_visible, notes, created_at ),
+  order_notes ( id, order_id, author_name, note, visibility, created_at ),
+  documents ( id, order_id, document_type, original_filename, mime_type, file_size, version, visibility, created_at )
+`;
+
+function mapItem(row: OrderItemRow): OrderItem {
+  return {
+    id: row.id,
+    orderId: row.order_id,
+    serviceId: row.service_id ?? "",
+    packageId: row.package_id ?? "",
+    serviceName: row.service_name,
+    packageName: row.package_name,
+    quantity: row.quantity,
+    unitPrice: Number(row.unit_price),
+    subtotal: Number(row.subtotal),
+  };
+}
+
+function mapStatusLog(row: OrderStatusLogRow): OrderStatusLog {
+  return {
+    id: row.id,
+    orderId: row.order_id,
+    oldStatus: row.old_status,
+    newStatus: row.new_status,
+    changedBy: row.changed_by,
+    customerVisible: row.customer_visible,
+    notes: row.notes ?? undefined,
+    createdAt: row.created_at,
+  };
+}
+
+function mapOrderNote(row: OrderNoteRow): OrderNote {
+  return {
+    id: row.id,
+    orderId: row.order_id,
+    authorName: row.author_name,
+    note: row.note,
+    visibility: row.visibility,
+    createdAt: row.created_at,
+  };
+}
+
+function mapDocument(row: DocumentRow): DocumentRecord {
+  return {
+    id: row.id,
+    orderId: row.order_id,
+    documentType: row.document_type,
+    originalFilename: row.original_filename,
+    mimeType: row.mime_type,
+    fileSize: Number(row.file_size),
+    version: row.version,
+    visibility: row.visibility,
+    createdAt: row.created_at,
+  };
+}
+
+function mapOrder(row: OrderRow): Order {
+  return {
+    id: row.id,
+    orderNumber: row.order_number,
+    customerId: row.customer_id,
+    status: row.status,
+    subtotal: Number(row.subtotal),
+    totalAmount: Number(row.total_amount),
+    customerNotes: row.customer_notes ?? undefined,
+    deadlineAt: row.deadline_at ?? "",
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    completedAt: row.completed_at ?? undefined,
+    assignedStaffId: row.assigned_staff_id ?? undefined,
+    items: (row.order_items ?? []).map(mapItem),
+    statusLogs: (row.order_status_logs ?? []).map(mapStatusLog),
+    notes: (row.order_notes ?? []).map(mapOrderNote),
+    documents: (row.documents ?? []).map(mapDocument),
+  };
+}
+
+export async function getPlatformOrders(): Promise<Order[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .select(ORDER_SELECT)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data as unknown as OrderRow[]).map(mapOrder);
+}
+
+export async function getPlatformOrderById(id: string): Promise<Order | undefined> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .select(ORDER_SELECT)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? mapOrder(data as unknown as OrderRow) : undefined;
+}
+
+export async function getOrdersByCustomer(customerId: string): Promise<Order[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .select(ORDER_SELECT)
+    .eq("customer_id", customerId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data as unknown as OrderRow[]).map(mapOrder);
+}
+
+export async function getOrdersByStaff(staffId: string): Promise<Order[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .select(ORDER_SELECT)
+    .eq("assigned_staff_id", staffId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data as unknown as OrderRow[]).map(mapOrder);
+}
+
+/* -------------------------------- Pembayaran -------------------------------- */
+
+interface PaymentRow {
+  id: string;
+  order_id: string;
+  payment_number: string;
+  provider: string;
+  provider_reference: string | null;
+  payment_method: PaymentMethodType;
+  amount: number;
+  status: PaymentStatus;
+  qr_code_url: string | null;
+  expires_at: string | null;
+  paid_at: string | null;
+  bank_name: string | null;
+  bank_account_number: string | null;
+  bank_account_name: string | null;
+  proof_uploaded: boolean;
+  created_at: string;
+}
+
+const PAYMENT_SELECT =
+  "id, order_id, payment_number, provider, provider_reference, payment_method, amount, status, qr_code_url, expires_at, paid_at, bank_name, bank_account_number, bank_account_name, proof_uploaded, created_at";
+
+function mapPayment(row: PaymentRow): Payment {
+  return {
+    id: row.id,
+    orderId: row.order_id,
+    paymentNumber: row.payment_number,
+    provider: row.provider,
+    providerReference: row.provider_reference ?? undefined,
+    paymentMethod: row.payment_method,
+    amount: Number(row.amount),
+    status: row.status,
+    qrCodeUrl: row.qr_code_url ?? undefined,
+    expiresAt: row.expires_at ?? undefined,
+    paidAt: row.paid_at ?? undefined,
+    createdAt: row.created_at,
+    bankAccount:
+      row.payment_method === "bank_transfer" && row.bank_account_number
+        ? {
+            bank: row.bank_name ?? "",
+            accountNumber: row.bank_account_number,
+            accountName: row.bank_account_name ?? "",
+          }
+        : undefined,
+    proofUploaded: row.proof_uploaded,
+  };
+}
+
+export async function getPlatformPayments(): Promise<Payment[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("payments")
+    .select(PAYMENT_SELECT)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data as PaymentRow[]).map(mapPayment);
+}
+
+export async function getPlatformPaymentById(id: string): Promise<Payment | undefined> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("payments")
+    .select(PAYMENT_SELECT)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? mapPayment(data as PaymentRow) : undefined;
+}
+
+interface GatewayCallbackRow {
+  id: string;
+  payment_id: string;
+  event: string;
+  status: GatewayCallback["status"];
+  payload_summary: string;
+  signature_valid: boolean;
+  received_at: string;
+}
+
+export async function getGatewayCallbacks(paymentId: string): Promise<GatewayCallback[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("payment_gateway_callbacks")
+    .select("id, payment_id, event, status, payload_summary, signature_valid, received_at")
+    .eq("payment_id", paymentId)
+    .order("received_at", { ascending: false });
+  if (error) throw error;
+  return (data as GatewayCallbackRow[]).map((row) => ({
+    id: row.id,
+    paymentId: row.payment_id,
+    event: row.event,
+    status: row.status,
+    payloadSummary: row.payload_summary,
+    signatureValid: row.signature_valid,
+    receivedAt: row.received_at,
+  }));
+}
+
+/* --------------------------------- Pelanggan -------------------------------- */
+
+interface CustomerRow {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  institution: string | null;
+  status: CustomerAccountStatus;
+  registered_at: string;
+  last_order_at: string | null;
+}
+
+/**
+ * Daftar pelanggan beserta agregasi jumlah pesanan dan total belanja (status
+ * pembayaran `paid`). Agregasi dihitung di aplikasi dari data pesanan dan
+ * pembayaran agar konsisten dengan aturan bisnis di UI.
+ */
+export async function getCustomerAccounts(): Promise<CustomerAccount[]> {
+  const supabase = await createClient();
+  const [customersResult, ordersResult, paymentsResult] = await Promise.all([
+    supabase
+      .from("customers")
+      .select("id, full_name, email, phone, institution, status, registered_at, last_order_at")
+      .order("registered_at", { ascending: false }),
+    supabase.from("orders").select("id, customer_id, created_at"),
+    supabase.from("payments").select("order_id, amount, status"),
+  ]);
+
+  if (customersResult.error) throw customersResult.error;
+  if (ordersResult.error) throw ordersResult.error;
+  if (paymentsResult.error) throw paymentsResult.error;
+
+  const orders = (ordersResult.data ?? []) as {
+    id: string;
+    customer_id: string;
+    created_at: string;
+  }[];
+  const payments = (paymentsResult.data ?? []) as {
+    order_id: string;
+    amount: number;
+    status: PaymentStatus;
+  }[];
+
+  const paidByOrder = new Map<string, number>();
+  for (const payment of payments) {
+    if (payment.status === "paid") {
+      paidByOrder.set(
+        payment.order_id,
+        (paidByOrder.get(payment.order_id) ?? 0) + Number(payment.amount),
+      );
+    }
+  }
+
+  return ((customersResult.data ?? []) as CustomerRow[]).map((row) => {
+    const customerOrders = orders.filter((order) => order.customer_id === row.id);
+    const totalSpent = customerOrders.reduce(
+      (sum, order) => sum + (paidByOrder.get(order.id) ?? 0),
+      0,
     );
+    const lastOrderAt = customerOrders
+      .map((order) => order.created_at)
+      .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0];
+
+    return {
+      id: row.id,
+      fullName: row.full_name,
+      email: row.email,
+      phone: row.phone,
+      institution: row.institution ?? undefined,
+      status: row.status,
+      registeredAt: row.registered_at,
+      lastOrderAt,
+      ordersCount: customerOrders.length,
+      totalSpent,
+    };
+  });
 }
 
-export function getCustomerAccounts(): CustomerAccount[] {
-  return [...customerAccounts];
+export async function getCustomerAccountById(
+  id: string,
+): Promise<CustomerAccount | undefined> {
+  const customers = await getCustomerAccounts();
+  return customers.find((customer) => customer.id === id);
 }
 
-export function getCustomerAccountById(id: string): CustomerAccount | undefined {
-  return customerAccounts.find((customer) => customer.id === id);
+/**
+ * Peta id pelanggan → nama tampilan. Dipakai tabel admin yang hanya perlu
+ * menampilkan nama pelanggan untuk setiap baris pesanan/pembayaran tanpa
+ * melakukan kueri berulang per baris.
+ */
+export async function getCustomerNameMap(): Promise<Record<string, string>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("customers").select("id, full_name");
+  if (error) throw error;
+  const map: Record<string, string> = {};
+  for (const row of (data ?? []) as { id: string; full_name: string }[]) {
+    map[row.id] = row.full_name;
+  }
+  return map;
 }
 
-export function getCustomerAccountName(id: string): string {
-  return customerAccounts.find((customer) => customer.id === id)?.fullName ?? "—";
+/* ---------------------------------- Invoice --------------------------------- */
+
+interface InvoiceRow {
+  id: string;
+  order_id: string;
+  payment_id: string | null;
+  invoice_number: string;
+  amount: number;
+  issued_at: string;
+  due_at: string | null;
+  status: Invoice["status"];
 }
 
-export function getCustomerNotes(customerId: string): CustomerNote[] {
-  return customerNotes
-    .filter((note) => note.customerId === customerId)
-    .sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
+/** Invoice terkait sebuah pesanan (grafik & detail pembayaran admin). */
+export async function getInvoiceByOrderId(
+  orderId: string,
+): Promise<Invoice | undefined> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("invoices")
+    .select("id, order_id, payment_id, invoice_number, amount, issued_at, due_at, status")
+    .eq("order_id", orderId)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? mapInvoiceRow(data as InvoiceRow) : undefined;
 }
 
-export function getOrdersByCustomer(customerId: string): Order[] {
-  return getPlatformOrders().filter((order) => order.customerId === customerId);
+function mapInvoiceRow(row: InvoiceRow): Invoice {
+  return {
+    id: row.id,
+    orderId: row.order_id,
+    paymentId: row.payment_id ?? "",
+    invoiceNumber: row.invoice_number,
+    amount: Number(row.amount),
+    issuedAt: row.issued_at,
+    dueAt: row.due_at ?? "",
+    status: row.status,
+  };
 }
 
-export function getOrdersByStaff(staffId: string): Order[] {
-  return getPlatformOrders().filter((order) => order.assignedStaffId === staffId);
+export async function getCustomerNotes(customerId: string): Promise<CustomerNote[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("customer_notes")
+    .select("id, customer_id, author_name, note, created_at")
+    .eq("customer_id", customerId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (
+    data as {
+      id: string;
+      customer_id: string;
+      author_name: string;
+      note: string;
+      created_at: string;
+    }[]
+  ).map((row) => ({
+    id: row.id,
+    customerId: row.customer_id,
+    authorName: row.author_name,
+    note: row.note,
+    createdAt: row.created_at,
+  }));
 }
 
-export function getActivityFeed(): AdminActivityItem[] {
-  return [...activityFeed].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  );
+/* ------------------------------- Aktivitas ------------------------------ */
+
+/**
+ * Umpan aktivitas admin diturunkan dari log perubahan status pesanan dan catatan
+ * pelanggan (tidak ada tabel audit terpisah pada skema saat ini).
+ */
+export async function getActivityFeed(): Promise<AdminActivityItem[]> {
+  const supabase = await createClient();
+  const [logsResult, notesResult] = await Promise.all([
+    supabase
+      .from("order_status_logs")
+      .select("id, changed_by, new_status, created_at, orders ( order_number )")
+      .order("created_at", { ascending: false })
+      .limit(20),
+    supabase
+      .from("customer_notes")
+      .select("id, author_name, note, created_at, customers ( full_name )")
+      .order("created_at", { ascending: false })
+      .limit(20),
+  ]);
+
+  if (logsResult.error) throw logsResult.error;
+  if (notesResult.error) throw notesResult.error;
+
+  const logItems: AdminActivityItem[] = (
+    (logsResult.data ?? []) as unknown as {
+      id: string;
+      changed_by: string;
+      created_at: string;
+      orders: { order_number: string } | null;
+    }[]
+  ).map((row) => ({
+    id: `log-${row.id}`,
+    actorName: row.changed_by,
+    action: "memperbarui status pesanan",
+    target: row.orders?.order_number ?? "—",
+    createdAt: row.created_at,
+  }));
+
+  const noteItems: AdminActivityItem[] = (
+    (notesResult.data ?? []) as unknown as {
+      id: string;
+      author_name: string;
+      created_at: string;
+      customers: { full_name: string } | null;
+    }[]
+  ).map((row) => ({
+    id: `note-${row.id}`,
+    actorName: row.author_name,
+    action: "menambahkan catatan pelanggan",
+    target: row.customers?.full_name ?? "—",
+    createdAt: row.created_at,
+  }));
+
+  return [...logItems, ...noteItems]
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 12);
 }
 
-export function getAdminNotifications(): AdminNotificationItem[] {
-  return [...adminNotifications].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  );
+/* ------------------------------- Notifikasi admin ------------------------------ */
+
+interface StaffNotificationRow {
+  id: string;
+  category: AdminNotificationCategory;
+  title: string;
+  message: string;
+  is_read: boolean;
+  href: string | null;
+  created_at: string;
 }
 
-export function getUnreadAdminNotificationCount(): number {
-  return adminNotifications.filter((notification) => !notification.isRead).length;
+export async function getAdminNotifications(): Promise<AdminNotificationItem[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("staff_notifications")
+    .select("id, category, title, message, is_read, href, created_at")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data as StaffNotificationRow[]).map((row) => ({
+    id: row.id,
+    category: row.category,
+    title: row.title,
+    message: row.message,
+    isRead: row.is_read,
+    href: row.href ?? undefined,
+    createdAt: row.created_at,
+  }));
 }
 
-const PROCESSING_STATUSES: OrderStatus[] = [
-  "paid",
-  "queued",
-  "in_progress",
-  "revision",
-];
+export async function getUnreadAdminNotificationCount(): Promise<number> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("staff_notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("is_read", false);
+  if (error) throw error;
+  return count ?? 0;
+}
+
+/* ---------------------------------- Statistik ---------------------------------- */
+
+const PROCESSING_STATUSES: OrderStatus[] = ["paid", "queued", "in_progress", "revision"];
 
 const PENDING_PAYMENT_STATUSES: OrderStatus[] = [
   "pending",
@@ -764,48 +700,75 @@ const PENDING_PAYMENT_STATUSES: OrderStatus[] = [
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function getAdminStats(): AdminStats {
-  const now = new Date(mockNow).getTime();
+/** Ringkasan agregat dashboard (PRD 6.1) dihitung dari pesanan & pembayaran nyata. */
+export async function getAdminStats(): Promise<AdminStats> {
+  const supabase = await createClient();
+  const [ordersResult, paymentsResult] = await Promise.all([
+    supabase.from("orders").select("status, created_at"),
+    supabase.from("payments").select("amount, status"),
+  ]);
+
+  if (ordersResult.error) throw ordersResult.error;
+  if (paymentsResult.error) throw paymentsResult.error;
+
+  const orders = (ordersResult.data ?? []) as { status: OrderStatus; created_at: string }[];
+  const payments = (paymentsResult.data ?? []) as { amount: number; status: PaymentStatus }[];
+  const now = Date.now();
 
   return {
-    totalRevenue: platformPayments
+    totalRevenue: payments
       .filter((payment) => payment.status === "paid")
-      .reduce((sum, payment) => sum + payment.amount, 0),
-    totalOrders: platformOrders.length,
-    newOrders: platformOrders.filter(
-      (order) => now - new Date(order.createdAt).getTime() <= WEEK_MS,
-    ).length,
-    processing: platformOrders.filter((order) =>
-      PROCESSING_STATUSES.includes(order.status),
-    ).length,
-    completed: platformOrders.filter((order) => order.status === "completed").length,
-    pendingPayments: platformOrders.filter((order) =>
-      PENDING_PAYMENT_STATUSES.includes(order.status),
-    ).length,
+      .reduce((sum, payment) => sum + Number(payment.amount), 0),
+    totalOrders: orders.length,
+    newOrders: orders.filter((order) => now - new Date(order.created_at).getTime() <= WEEK_MS)
+      .length,
+    processing: orders.filter((order) => PROCESSING_STATUSES.includes(order.status)).length,
+    completed: orders.filter((order) => order.status === "completed").length,
+    pendingPayments: orders.filter((order) => PENDING_PAYMENT_STATUSES.includes(order.status))
+      .length,
   };
 }
 
 /** Statistik performa staf dihitung dari pesanan yang ditugaskan (PRD 6.7). */
-export function getStaffStats(): StaffMember[] {
-  return staffMembers.map((member) => {
-    const assigned = platformOrders.filter(
-      (order) => order.assignedStaffId === member.id,
-    );
+export async function getStaffStats(): Promise<StaffMember[]> {
+  const supabase = await createClient();
+  const [staffResult, ordersResult] = await Promise.all([
+    supabase
+      .from("staff")
+      .select("id, full_name, email, phone, role, is_active, created_at")
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("orders")
+      .select("assigned_staff_id, status, completed_at, deadline_at"),
+  ]);
+
+  if (staffResult.error) throw staffResult.error;
+  if (ordersResult.error) throw ordersResult.error;
+
+  const orders = (ordersResult.data ?? []) as {
+    assigned_staff_id: string | null;
+    status: OrderStatus;
+    completed_at: string | null;
+    deadline_at: string | null;
+  }[];
+
+  return (staffResult.data as StaffRow[]).map((row) => {
+    const assigned = orders.filter((order) => order.assigned_staff_id === row.id);
     const completed = assigned.filter((order) => order.status === "completed");
     const onTime = completed.filter(
       (order) =>
-        order.completedAt !== undefined &&
-        new Date(order.completedAt).getTime() <= new Date(order.deadlineAt).getTime(),
+        order.completed_at !== null &&
+        order.deadline_at !== null &&
+        new Date(order.completed_at).getTime() <= new Date(order.deadline_at).getTime(),
     );
 
     return {
-      ...member,
+      ...mapStaffRow(row),
       activeAssignments: assigned.filter((order) =>
         PROCESSING_STATUSES.includes(order.status),
       ).length,
       completedAssignments: completed.length,
-      onTimeRate:
-        completed.length > 0 ? onTime.length / completed.length : 1,
+      onTimeRate: completed.length > 0 ? onTime.length / completed.length : 1,
     };
   });
 }

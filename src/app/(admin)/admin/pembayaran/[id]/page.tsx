@@ -16,18 +16,13 @@ import { hasPermission } from "@/lib/permissions";
 import {
   getCurrentStaff,
   getGatewayCallbacks,
+  getInvoiceByOrderId,
   getPlatformOrderById,
   getPlatformPaymentById,
-  platformPayments,
 } from "@/lib/data/admin";
-import { getInvoiceByOrderId } from "@/lib/data/payments";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 import { paymentMethodLabel } from "@/types/order";
 import type { GatewayCallback } from "@/types/admin";
-
-export function generateStaticParams() {
-  return platformPayments.map((payment) => ({ id: payment.id }));
-}
 
 export async function generateMetadata({
   params,
@@ -35,7 +30,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const payment = getPlatformPaymentById(id);
+  const payment = await getPlatformPaymentById(id);
 
   return {
     title: payment ? `Pembayaran ${payment.paymentNumber}` : "Pembayaran tidak ditemukan",
@@ -75,15 +70,17 @@ async function AdminPaymentDetail({
   }
 
   const { id } = await params;
-  const payment = getPlatformPaymentById(id);
+  const payment = await getPlatformPaymentById(id);
 
   if (!payment) {
     notFound();
   }
 
-  const order = getPlatformOrderById(payment.orderId);
-  const invoice = getInvoiceByOrderId(payment.orderId);
-  const callbacks = getGatewayCallbacks(payment.id);
+  const [order, invoice, callbacks] = await Promise.all([
+    getPlatformOrderById(payment.orderId),
+    getInvoiceByOrderId(payment.orderId),
+    getGatewayCallbacks(payment.id),
+  ]);
 
   const canVerify = hasPermission(staff.role, "payments.verify");
   const canRefund = hasPermission(staff.role, "payments.refund");

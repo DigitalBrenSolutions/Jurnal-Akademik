@@ -19,7 +19,7 @@ export default async function AdminCustomersPage() {
     return <AccessDenied module="Pelanggan" />;
   }
 
-  const customers = getCustomerAccounts();
+  const customers = await getCustomerAccounts();
   const activeCount = customers.filter((customer) => customer.status === "active").length;
   const suspendedCount = customers.filter(
     (customer) => customer.status === "suspended",

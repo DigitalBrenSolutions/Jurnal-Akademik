@@ -14,7 +14,6 @@ import { DetailSkeleton } from "@/components/ui/detail-skeleton";
 import {
   getCurrentStaff,
   getCustomerAccountById,
-  getCustomerAccounts,
   getCustomerNotes,
   getOrdersByCustomer,
 } from "@/lib/data/admin";
@@ -22,17 +21,13 @@ import { hasPermission } from "@/lib/permissions";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import { customerAccountStatusMeta } from "@/types/admin";
 
-export function generateStaticParams() {
-  return getCustomerAccounts().map((customer) => ({ id: customer.id }));
-}
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const customer = getCustomerAccountById(id);
+  const customer = await getCustomerAccountById(id);
 
   return {
     title: customer ? `Pelanggan ${customer.fullName}` : "Pelanggan tidak ditemukan",
@@ -63,15 +58,17 @@ async function CustomerDetail({
   }
 
   const { id } = await params;
-  const customer = getCustomerAccountById(id);
+  const customer = await getCustomerAccountById(id);
 
   if (!customer) {
     notFound();
   }
 
   const statusMeta = customerAccountStatusMeta[customer.status];
-  const orders = getOrdersByCustomer(customer.id);
-  const notes = getCustomerNotes(customer.id);
+  const [orders, notes] = await Promise.all([
+    getOrdersByCustomer(customer.id),
+    getCustomerNotes(customer.id),
+  ]);
   const canUpdate = hasPermission(staff.role, "customers.update");
   const canSuspend = hasPermission(staff.role, "customers.suspend");
 

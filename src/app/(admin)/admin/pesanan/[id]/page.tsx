@@ -24,13 +24,11 @@ import { hasPermission } from "@/lib/permissions";
 import {
   getCurrentStaff,
   getCustomerAccountById,
-  getCustomerAccountName,
+  getInvoiceByOrderId,
   getPlatformOrderById,
   getPlatformPayments,
-  platformOrders,
-  staffMembers,
+  getStaffMembers,
 } from "@/lib/data/admin";
-import { getInvoiceByOrderId } from "@/lib/data/payments";
 import { customerAccountStatusMeta } from "@/types/admin";
 import {
   documentTypeLabel,
@@ -42,17 +40,13 @@ import {
   formatRupiah,
 } from "@/lib/format";
 
-export function generateStaticParams() {
-  return platformOrders.map((order) => ({ id: order.id }));
-}
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const order = getPlatformOrderById(id);
+  const order = await getPlatformOrderById(id);
 
   return {
     title: order ? `Pesanan ${order.orderNumber}` : "Pesanan tidak ditemukan",
@@ -84,16 +78,21 @@ async function AdminOrderDetail({
     return <AccessDenied module="Pesanan" />;
   }
 
-  const order = getPlatformOrderById(id);
+  const order = await getPlatformOrderById(id);
 
   if (!order) {
     notFound();
   }
 
   const statusMeta = orderStatusMeta[order.status];
-  const customer = getCustomerAccountById(order.customerId);
-  const payment = getPlatformPayments().find((item) => item.orderId === order.id);
-  const invoice = getInvoiceByOrderId(order.id);
+  const [customer, payments, invoice, staffList] = await Promise.all([
+    getCustomerAccountById(order.customerId),
+    getPlatformPayments(),
+    getInvoiceByOrderId(order.id),
+    getStaffMembers(),
+  ]);
+  const customerName = customer?.fullName ?? order.customerId;
+  const payment = payments.find((item) => item.orderId === order.id);
   const statusLogs = [...order.statusLogs].reverse();
 
   const canChangeStatus = hasPermission(staff.role, "orders.change_status");
@@ -114,9 +113,7 @@ async function AdminOrderDetail({
 
       <AdminPageHeader
         title={order.orderNumber}
-        description={`Dibuat ${formatDateTime(order.createdAt)} · ${getCustomerAccountName(
-          order.customerId,
-        )}`}
+        description={`Dibuat ${formatDateTime(order.createdAt)} · ${customerName}`}
         action={
           canUpdate ? (
             <Button
@@ -149,7 +146,7 @@ async function AdminOrderDetail({
                   href={`/admin/pelanggan/${order.customerId}`}
                   className="font-medium text-foreground hover:text-secondary hover:underline"
                 >
-                  {getCustomerAccountName(order.customerId)}
+                  {customerName}
                 </Link>
               </div>
               {customer ? (
@@ -304,7 +301,7 @@ async function AdminOrderDetail({
             orderId={order.id}
             status={order.status}
             assignedStaffId={order.assignedStaffId}
-            staff={staffMembers
+            staff={staffList
               .filter((member) => member.isActive)
               .map((member) => ({ id: member.id, fullName: member.fullName }))}
             internalNotes={order.notes

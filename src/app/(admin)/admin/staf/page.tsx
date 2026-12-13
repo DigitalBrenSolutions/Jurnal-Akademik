@@ -23,11 +23,11 @@ export default async function AdminStaffPage() {
     return <AccessDenied module="Staf" />;
   }
 
-  const staffStats = getStaffStats();
-  const assignments: Record<string, Order[]> = {};
-  for (const member of staffStats) {
-    assignments[member.id] = getOrdersByStaff(member.id);
-  }
+  const staffStats = await getStaffStats();
+  const assignmentEntries = await Promise.all(
+    staffStats.map(async (member) => [member.id, await getOrdersByStaff(member.id)] as const),
+  );
+  const assignments: Record<string, Order[]> = Object.fromEntries(assignmentEntries);
 
   const activeCount = staffStats.filter((member) => member.isActive).length;
   const inactiveCount = staffStats.filter((member) => !member.isActive).length;

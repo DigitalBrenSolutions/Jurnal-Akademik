@@ -15,7 +15,6 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Input, Label } from "@/components/ui/input";
-import { mockNow } from "@/lib/data/mock-time";
 import { formatDate, formatRupiah } from "@/lib/format";
 import {
   reportRangeLabel,
@@ -47,12 +46,14 @@ export function AdminReportsView({
   payments,
   customers,
   staff,
+  now,
   canExport,
 }: {
   orders: Order[];
   payments: Payment[];
   customers: CustomerAccount[];
   staff: StaffMember[];
+  now: string;
   canExport: boolean;
 }) {
   const [range, setRange] = useState<ReportRangeKey>("30d");
@@ -60,15 +61,15 @@ export function AdminReportsView({
   const [toDate, setToDate] = useState("");
 
   const { startMs, endMs } = useMemo(() => {
-    const nowMs = new Date(mockNow).getTime();
-    const now = new Date(mockNow);
+    const nowMs = new Date(now).getTime();
+    const nowDate = new Date(now);
 
     switch (range) {
       case "today": {
         const start = Date.UTC(
-          now.getUTCFullYear(),
-          now.getUTCMonth(),
-          now.getUTCDate(),
+          nowDate.getUTCFullYear(),
+          nowDate.getUTCMonth(),
+          nowDate.getUTCDate(),
         );
         return { startMs: start, endMs: start + DAY_MS - 1 };
       }
@@ -78,11 +79,11 @@ export function AdminReportsView({
         return { startMs: nowMs - 30 * DAY_MS, endMs: nowMs };
       case "month":
         return {
-          startMs: Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
+          startMs: Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), 1),
           endMs: nowMs,
         };
       case "year":
-        return { startMs: Date.UTC(now.getUTCFullYear(), 0, 1), endMs: nowMs };
+        return { startMs: Date.UTC(nowDate.getUTCFullYear(), 0, 1), endMs: nowMs };
       case "custom": {
         const start = fromDate
           ? new Date(`${fromDate}T00:00:00.000Z`).getTime()
@@ -95,7 +96,7 @@ export function AdminReportsView({
       default:
         return { startMs: nowMs - 7 * DAY_MS, endMs: nowMs };
     }
-  }, [range, fromDate, toDate]);
+  }, [range, fromDate, toDate, now]);
 
   const dayCount = Math.floor((endMs - startMs) / DAY_MS) + 1;
 

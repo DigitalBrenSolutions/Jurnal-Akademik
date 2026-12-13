@@ -22,6 +22,13 @@ export default async function AdminReportsPage() {
     return <AccessDenied module="Laporan" />;
   }
 
+  const [orders, payments, customers, staffStats] = await Promise.all([
+    getPlatformOrders(),
+    getPlatformPayments(),
+    getCustomerAccounts(),
+    getStaffStats(),
+  ]);
+
   return (
     <div className="flex flex-col gap-8">
       <AdminPageHeader
@@ -30,10 +37,11 @@ export default async function AdminReportsPage() {
       />
 
       <AdminReportsView
-        orders={getPlatformOrders()}
-        payments={getPlatformPayments()}
-        customers={getCustomerAccounts()}
-        staff={getStaffStats()}
+        orders={orders}
+        payments={payments}
+        customers={customers}
+        staff={staffStats}
+        now={new Date().toISOString()}
         canExport={hasPermission(staff.role, "reports.export")}
       />
     </div>

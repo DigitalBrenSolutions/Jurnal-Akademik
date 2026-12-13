@@ -21,7 +21,10 @@ export default async function AdminNotificationsPage() {
     return <AccessDenied module="Notifikasi" />;
   }
 
-  const unreadCount = getUnreadAdminNotificationCount();
+  const [unreadCount, notifications] = await Promise.all([
+    getUnreadAdminNotificationCount(),
+    getAdminNotifications(),
+  ]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -35,7 +38,7 @@ export default async function AdminNotificationsPage() {
         }
       />
 
-      <AdminNotificationsView notifications={getAdminNotifications()} />
+      <AdminNotificationsView notifications={notifications} />
     </div>
   );
 }

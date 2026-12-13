@@ -16,14 +16,17 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const staff = await getCurrentStaff();
+  const [staff, unreadCount] = await Promise.all([
+    getCurrentStaff(),
+    getUnreadAdminNotificationCount(),
+  ]);
 
   return (
     <AdminShell
       staffName={staff.fullName}
       staffEmail={staff.email}
       role={staff.role}
-      unreadCount={getUnreadAdminNotificationCount()}
+      unreadCount={unreadCount}
     >
       {children}
     </AdminShell>

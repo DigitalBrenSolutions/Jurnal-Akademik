@@ -6,7 +6,7 @@ import { AdminDocumentsTable } from "@/components/admin/documents-table";
 import { StatCard } from "@/components/dashboard/stat-card";
 import {
   getCurrentStaff,
-  getCustomerAccountName,
+  getCustomerNameMap,
   getPlatformOrders,
 } from "@/lib/data/admin";
 import { hasPermission } from "@/lib/permissions";
@@ -25,15 +25,20 @@ export default async function AdminDocumentsPage() {
     return <AccessDenied module="Dokumen" />;
   }
 
+  const [orders, customerNames] = await Promise.all([
+    getPlatformOrders(),
+    getCustomerNameMap(),
+  ]);
+
   const documents: Array<
     DocumentRecord & { orderNumber: string; customerName: string }
-  > = getPlatformOrders()
+  > = orders
     .flatMap((order) =>
       order.documents.map((document) => ({
         ...document,
         orderId: order.id,
         orderNumber: order.orderNumber,
-        customerName: getCustomerAccountName(order.customerId),
+        customerName: customerNames[order.customerId] ?? order.customerId,
       })),
     )
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
