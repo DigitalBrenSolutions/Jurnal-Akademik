@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,7 +11,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { calculateOrderPrice, type PriceResult } from "@/app/actions/order";
+import { calculateOrderPrice, createOrder, type PriceResult } from "@/app/actions/order";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
@@ -44,18 +45,26 @@ export function OrderWizard({
     services.some((item) => item.slug === initialServiceSlug) ? initialServiceSlug : "",
   );
   const [packageId, setPackageId] = useState("");
+  const [quantity, setQuantity] = useState("");
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const [priceResult, setPriceResult] = useState<PriceResult | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isPricing, startPricing] = useTransition();
+  const [isSubmitting, startSubmit] = useTransition();
+  const router = useRouter();
 
   const service = services.find((item) => item.slug === serviceSlug);
   const activePackages = service?.packages.filter((item) => item.isActive) ?? [];
   const hasPackages = activePackages.length > 0;
+  const quantityBased = service ? QUANTITY_BASED.includes(service.pricingType) : false;
+  const quantityValue = Number.parseInt(quantity, 10);
+  const quantityValid =
+    !quantityBased ||
+    (Number.isInteger(quantityValue) && quantityValue >= 1 && quantityValue <= 100000);
 
   /** Validasi data pemesan pada langkah terakhir. */
   const guestContactValid =
@@ -68,7 +77,7 @@ export function OrderWizard({
       case 0:
         return Boolean(service);
       case 1:
-        return !hasPackages || Boolean(packageId);
+        return (!hasPackages || Boolean(packageId)) && quantityValid;
       case 2:
         return files.length > 0;
       default:
@@ -84,23 +93,25 @@ export function OrderWizard({
    * sehingga nominal final selalu mengikuti katalog yang berlaku.
    */
   useEffect(() => {
-    if (step !== steps.length - 1 || !serviceSlug) return;
+    if (step !== steps.length - 1 || !serviceSlug || !quantityValid) return;
     let cancelled = false;
-    startTransition(async () => {
+    startPricing(async () => {
       const result = await calculateOrderPrice({
         slug: serviceSlug,
         packageId: packageId || undefined,
+        quantity: quantityBased ? quantityValue : undefined,
       });
       if (!cancelled) setPriceResult(result);
     });
     return () => {
       cancelled = true;
     };
-  }, [step, serviceSlug, packageId]);
+  }, [step, serviceSlug, packageId, quantityBased, quantityValid, quantityValue]);
 
   const selectService = (slug: string) => {
     setServiceSlug(slug);
     setPackageId("");
+    setQuantity("");
     setPriceResult(null);
   };
 
@@ -111,6 +122,30 @@ export function OrderWizard({
       size: file.size,
     }));
     setFiles((current) => [...current, ...incoming]);
+  };
+
+  /** Mengirim pesanan lalu mengalihkan ke halaman pelacakan nomor pesanan. */
+  const submitOrder = () => {
+    if (!service || !canProceed) return;
+    setErrorMessage("");
+    startSubmit(async () => {
+      const result = await createOrder({
+        serviceSlug,
+        packageId: packageId || undefined,
+        quantity: quantityBased ? quantityValue : undefined,
+        fullName: guestName.trim(),
+        email: guestEmail.trim(),
+        phone: guestPhone.trim(),
+        files: files.map((file) => ({ name: file.name, size: file.size })),
+      });
+
+      if (!result.ok) {
+        setErrorMessage(result.error);
+        return;
+      }
+
+      router.push(`/lacak/${encodeURIComponent(result.orderNumber)}`);
+    });
   };
 
   return (
@@ -258,6 +293,28 @@ export function OrderWizard({
                   pekerjaan diterima.
                 </Alert>
               )}
+
+              {service && quantityBased ? (
+                <Field
+                  label={service.pricingType === "per_word" ? "Jumlah kata" : "Jumlah halaman"}
+                  htmlFor="wizard-quantity"
+                  hint="Harga dihitung per satuan sesuai jumlah ini."
+                >
+                  <Input
+                    id="wizard-quantity"
+                    type="number"
+                    min={1}
+                    max={100000}
+                    inputMode="numeric"
+                    value={quantity}
+                    onChange={(event) => {
+                      setQuantity(event.target.value);
+                      setPriceResult(null);
+                    }}
+                    placeholder="Contoh: 12"
+                  />
+                </Field>
+              ) : null}
             </div>
           ) : null}
 
@@ -376,13 +433,15 @@ export function OrderWizard({
                 <div className="flex justify-between gap-2 border-t border-border pt-2">
                   <dt className="font-semibold text-foreground">Perkiraan total</dt>
                   <dd className="font-semibold text-foreground">
-                    {isPending
-                      ? "Menghitung…"
-                      : priceResult?.ok
-                        ? priceResult.isQuotation
-                          ? "Menunggu penawaran"
-                          : formatRupiah(priceResult.subtotal)
-                        : "—"}
+                    {!quantityValid
+                      ? "—"
+                      : isPricing
+                        ? "Menghitung…"
+                        : priceResult?.ok
+                          ? priceResult.isQuotation
+                            ? "Menunggu penawaran"
+                            : formatRupiah(priceResult.subtotal)
+                          : "—"}
                   </dd>
                 </div>
               </dl>
@@ -408,24 +467,20 @@ export function OrderWizard({
                 </span>
               </label>
 
-              {submitted ? (
-                <Alert variant="warning" title="Pesanan belum dapat dibuat">
-                  Backend pemesanan belum terhubung pada tahap pengembangan ini,
-                  sehingga pesanan belum tercatat. Setelah backend tersedia,
-                  sistem akan membuat pesanan, menampilkan kode QRIS untuk
-                  pembayaran, lalu mengirim tautan aman berisi status dan hasil
-                  pesanan ke email dan WhatsApp yang Anda isi.
+              {errorMessage ? (
+                <Alert variant="danger" title="Pesanan gagal dibuat">
+                  {errorMessage}
                 </Alert>
-              ) : (
-                <button
-                  type="button"
-                  disabled={!canProceed}
-                  onClick={() => setSubmitted(true)}
-                  className={buttonVariants()}
-                >
-                  Buat pesanan
-                </button>
-              )}
+              ) : null}
+
+              <button
+                type="button"
+                disabled={!canProceed || isSubmitting}
+                onClick={submitOrder}
+                className={buttonVariants()}
+              >
+                {isSubmitting ? "Membuat pesanan…" : "Buat pesanan"}
+              </button>
             </div>
           ) : null}
         </div>

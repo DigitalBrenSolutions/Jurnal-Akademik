@@ -1,5 +1,6 @@
-import { createClient as createSupabaseClient, type SupabaseClient } from "@supabase/supabase-js";
+import { type SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import type {
   PricingType,
   Service,
@@ -58,15 +59,6 @@ interface ServicePackageRow {
   features: string[] | null;
   is_active: boolean;
   sort_order: number;
-}
-
-/** Klien tanpa cookie untuk pembacaan publik (RLS anon). */
-function createPublicClient() {
-  return createSupabaseClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } },
-  );
 }
 
 function toCategory(row: ServiceCategoryRow): ServiceCategory {

@@ -1,6 +1,8 @@
 "use server";
 
 import { getServices } from "@/lib/data/catalog";
+import { createPublicClient } from "@/lib/supabase/public";
+import { createOrderSchema, type CreateOrderValues } from "@/lib/validation/order";
 import type { PricingType } from "@/types/catalog";
 
 /**
@@ -69,4 +71,50 @@ export async function calculateOrderPrice(request: PriceRequest): Promise<PriceR
     pricingType: service.pricingType,
     isQuotation: service.pricingType === "custom_quote",
   };
+}
+
+export type CreateOrderResult =
+  | { ok: true; orderNumber: string }
+  | { ok: false; error: string };
+
+/**
+ * Membuat pesanan alur tamu (PRD 5.3 dan 18.2 AC-010).
+ *
+ * Penulisan dilakukan lewat fungsi `create_order` (SECURITY DEFINER) sehingga
+ * tabel `orders`/`order_items` tetap tertutup dari anon. Fungsi tersebut
+ * menghitung ulang harga dari katalog aktif dan membuat tagihan awal, lalu
+ * mengembalikan nomor pesanan untuk pelacakan.
+ */
+export async function createOrder(values: CreateOrderValues): Promise<CreateOrderResult> {
+  const parsed = createOrderSchema.safeParse(values);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Data pesanan tidak valid.",
+    };
+  }
+
+  const supabase = createPublicClient();
+  const { data, error } = await supabase.rpc("create_order", {
+    p_service_slug: parsed.data.serviceSlug,
+    p_package_id: parsed.data.packageId ?? null,
+    p_quantity: parsed.data.quantity ?? null,
+    p_full_name: parsed.data.fullName,
+    p_email: parsed.data.email,
+    p_phone: parsed.data.phone,
+    p_institution: parsed.data.institution ?? null,
+    p_notes: parsed.data.notes ?? null,
+    p_files: parsed.data.files,
+  });
+
+  if (error) {
+    return { ok: false, error: "Pesanan gagal dibuat. Silakan coba lagi." };
+  }
+
+  const row = data as { order_number?: string } | null;
+  if (!row?.order_number) {
+    return { ok: false, error: "Pesanan gagal dibuat. Silakan coba lagi." };
+  }
+
+  return { ok: true, orderNumber: row.order_number };
 }

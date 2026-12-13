@@ -21,10 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DetailSkeleton } from "@/components/ui/detail-skeleton";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/dashboard/status-badge";
 import { OrderTimeline } from "@/components/dashboard/order-timeline";
-import { getCustomerOrders, getOrderByNumber } from "@/lib/data/orders";
-import { getTrackingByOrderId } from "@/lib/data/tracking";
-import { getCustomerAccountById } from "@/lib/data/admin";
-import { getPaymentByOrderId } from "@/lib/data/payments";
+import { getOrderTracking } from "@/lib/data/tracking";
 import { formatDateTime, formatFileSize, formatRupiah } from "@/lib/format";
 import { siteConfig } from "@/lib/site";
 import {
@@ -33,9 +30,12 @@ import {
   paymentMethodLabel,
 } from "@/types/order";
 
-export function generateStaticParams() {
-  return getCustomerOrders().map((order) => ({ orderNumber: order.orderNumber }));
-}
+/**
+ * Halaman pelacakan bergantung pada nomor pesanan yang hanya diketahui saat
+ * runtime (data dibaca dari Supabase), sehingga segmen ini diblokir dari
+ * prerender sesuai konfigurasi `cacheComponents`.
+ */
+export const instant = false;
 
 export async function generateMetadata({
   params,
@@ -43,10 +43,10 @@ export async function generateMetadata({
   params: Promise<{ orderNumber: string }>;
 }): Promise<Metadata> {
   const { orderNumber } = await params;
-  const order = getOrderByNumber(orderNumber);
+  const tracking = await getOrderTracking(orderNumber);
 
   return {
-    title: order ? `Pesanan ${order.orderNumber}` : "Pesanan tidak ditemukan",
+    title: tracking ? `Pesanan ${tracking.order.orderNumber}` : "Pesanan tidak ditemukan",
     robots: { index: false, follow: false },
   };
 }
@@ -69,20 +69,14 @@ async function TrackedOrder({
   params: Promise<{ orderNumber: string }>;
 }) {
   const { orderNumber } = await params;
-  const order = getOrderByNumber(orderNumber);
+  const tracking = await getOrderTracking(orderNumber);
 
-  if (!order) {
+  if (!tracking) {
     notFound();
   }
 
-  const record = getTrackingByOrderId(order.id);
-  const customer = getCustomerAccountById(order.customerId);
-  const contact = record?.contact ?? customer ?? undefined;
-
-  const payment = getPaymentByOrderId(order.id);
-  const documents = order.documents.filter(
-    (document) => document.visibility === "customer",
-  );
+  const { order, contact, payment } = tracking;
+  const documents = order.documents;
   const statusMeta = orderStatusMeta[order.status];
   const isWaitingPayment = order.status === "waiting_payment";
   const whatsappHref = `${siteConfig.contact.whatsappUrl}?text=${encodeURIComponent(
@@ -284,7 +278,7 @@ async function TrackedOrder({
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-muted">Tenggat</span>
                   <span className="font-medium text-foreground">
-                    {formatDateTime(order.deadlineAt)}
+                    {order.deadlineAt ? formatDateTime(order.deadlineAt) : "Belum ditetapkan"}
                   </span>
                 </div>
               </CardContent>
